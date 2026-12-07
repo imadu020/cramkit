@@ -1,0 +1,218 @@
+/* CramKit app — decks live only in this browser (localStorage). Nothing is uploaded. */
+(function () {
+  "use strict";
+  var LS_KEY = "ck-decks-v1";
+  var SAMPLE = [
+    "Photosynthesis: the process plants use to turn sunlight, water and carbon dioxide into oxygen and glucose",
+    "Mitochondria — the organelle that produces most of the cell's ATP, its energy currency",
+    "Q: What is the powerhouse of the cell? A: The mitochondria",
+    "The French Revolution began in [1789].",
+    "Osmosis - the movement of water across a semi-permeable membrane from low to high solute concentration",
+    "Pythagoras' theorem: in a right-angled triangle, a² + b² = c²"
+  ].join("\n");
+
+  function $(id) { return document.getElementById(id); }
+  function uid() { return "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function load() { try { return JSON.parse(localStorage.getItem(LS_KEY)) || []; } catch (e) { return []; } }
+  function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(decks)); } catch (e) {} }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]; }); }
+
+  var decks = load();
+  var currentId = decks.length ? decks[0].id : null;
+  function current() { return decks.filter(function (d) { return d.id === currentId; })[0] || null; }
+
+  /* ---------- Deck building ---------- */
+  function buildDeck() {
+    var text = $("notes").value;
+    var res = window.CramKit.parseNotes(text);
+    if (!res.cards.length) {
+      $("build-msg").textContent = "No cards found in that text yet. Try one card per line — “Term: definition”, “Q: … A: …”, or hide an answer in [brackets]. You can also add cards by hand below.";
+      return;
+    }
+    var name = $("deck-name").value.trim() || ("Deck " + (decks.length + 1));
+    var deck = { id: uid(), name: name, created: Date.now(),
+      cards: res.cards.map(function (c) { return { id: uid(), front: c.front, back: c.back, kind: c.kind }; }),
+      srs: {}, quiz: [] };
+    decks.unshift(deck); currentId = deck.id; save();
+    $("build-msg").textContent = "Made " + deck.cards.length + " cards" + (res.skipped ? " (" + res.skipped + " line" + (res.skipped === 1 ? "" : "s") + " didn't match a card pattern — edit or add them below)" : "") + ". Your deck is saved in this browser.";
+    render();
+  }
+
+  /* ---------- Rendering ---------- */
+  function render() {
+    var sel = $("deck-select");
+    sel.innerHTML = decks.map(function (d) { return '<option value="' + d.id + '"' + (d.id === currentId ? " selected" : "") + ">" + esc(d.name) + " (" + d.cards.length + ")</option>"; }).join("");
+    var d = current();
+    $("deck-area").style.display = d ? "" : "none";
+    $("empty-area").style.display = d ? "none" : "";
+    if (!d) return;
+    $("card-list").innerHTML = d.cards.map(function (c, i) {
+      return '<div class="card-row"><span class="card-n">' + (i + 1) + '</span>' +
+        '<input class="f-in" data-i="' + i + '" value="' + esc(c.front) + '" aria-label="Card front">' +
+        '<input class="b-in" data-i="' + i + '" value="' + esc(c.back) + '" aria-label="Card back">' +
+        '<button class="del" data-i="' + i + '" aria-label="Delete card">×</button></div>';
+    }).join("");
+    var counts = window.CramKit.boxCounts(d.srs, d.cards.map(function (c) { return c.id; }));
+    var due = window.CramKit.dueCards(d.srs, d.cards.map(function (c) { return c.id; }), Date.now()).length;
+    $("srs-summary").textContent = "Review queue: " + due + " due · New " + counts[0] + " · Learning " + (counts[1] + counts[2]) + " · Strong " + (counts[3] + counts[4]) + " · Mastered " + counts[5];
+    var last = d.quiz[d.quiz.length - 1];
+    $("quiz-summary").textContent = last ? ("Last quiz: " + last.score + "/" + last.total + " on " + new Date(last.at).toLocaleDateString()) : "No quiz taken on this deck yet.";
+    renderPrint(d);
+  }
+  function renderPrint(d) {
+    $("print-sheet").innerHTML = "<h2>" + esc(d.name) + " — CramKit print sheet</h2><table>" +
+      d.cards.map(function (c, i) { return "<tr><td>" + (i + 1) + "</td><td>" + esc(c.front) + "</td><td>" + esc(c.back) + "</td></tr>"; }).join("") + "</table>";
+  }
+
+  /* ---------- Study mode ---------- */
+  var study = { list: [], pos: 0, flipped: false };
+  function startStudy(shuffle) {
+    var d = current(); if (!d) return;
+    study.list = d.cards.slice();
+    if (shuffle) { for (var i = study.list.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = study.list[i]; study.list[i] = study.list[j]; study.list[j] = t; } }
+    study.pos = 0; showCard();
+    $("study-area").style.display = "";
+    $("study-area").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  function showCard() {
+    var c = study.list[study.pos]; if (!c) return;
+    study.flipped = false;
+    $("study-card").textContent = c.front;
+    $("study-pos").textContent = "Card " + (study.pos + 1) + " of " + study.list.length + " — tap the card to flip";
+  }
+
+  /* ---------- Quiz mode ---------- */
+  var quiz = { qs: [], pos: 0, score: 0 };
+  function startQuiz() {
+    var d = current(); if (!d) return;
+    quiz.qs = window.CramKit.makeQuiz(d.cards, Date.now() % 100000);
+    if (quiz.qs.length < 1) { alert("Add at least 2 cards with different answers to run a quiz."); return; }
+    quiz.pos = 0; quiz.score = 0;
+    $("quiz-area").style.display = ""; showQuestion();
+    $("quiz-area").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  function showQuestion() {
+    var q = quiz.qs[quiz.pos];
+    $("quiz-q").textContent = q.front;
+    $("quiz-opts").innerHTML = q.options.map(function (o, i) { return '<button class="opt" data-i="' + i + '">' + esc(o) + "</button>"; }).join("");
+    $("quiz-status").textContent = "Question " + (quiz.pos + 1) + " of " + quiz.qs.length + " · Score " + quiz.score;
+    Array.prototype.forEach.call($("quiz-opts").children, function (btn) {
+      btn.addEventListener("click", function () {
+        var pick = parseInt(btn.getAttribute("data-i"), 10);
+        var right = pick === q.answerIndex;
+        if (right) quiz.score++;
+        btn.classList.add(right ? "right" : "wrong");
+        if (!right) $("quiz-opts").children[q.answerIndex].classList.add("right");
+        Array.prototype.forEach.call($("quiz-opts").children, function (b) { b.disabled = true; });
+        $("quiz-status").textContent = (right ? "Correct. " : "Not quite — the answer is highlighted. ") + "Score " + quiz.score + " of " + quiz.qs.length;
+        setTimeout(function () {
+          quiz.pos++;
+          if (quiz.pos < quiz.qs.length) showQuestion();
+          else {
+            var d = current();
+            d.quiz.push({ at: Date.now(), score: quiz.score, total: quiz.qs.length }); save();
+            $("quiz-q").textContent = "Quiz finished — " + quiz.score + "/" + quiz.qs.length + ".";
+            $("quiz-opts").innerHTML = ""; render();
+          }
+        }, 1100);
+      });
+    });
+  }
+
+  /* ---------- SRS review ---------- */
+  var review = { queue: [], pos: 0, shown: false };
+  function startReview() {
+    var d = current(); if (!d) return;
+    var ids = window.CramKit.dueCards(d.srs, d.cards.map(function (c) { return c.id; }), Date.now());
+    review.queue = ids.map(function (id) { return d.cards.filter(function (c) { return c.id === id; })[0]; }).filter(Boolean);
+    review.pos = 0;
+    if (!review.queue.length) { alert("Nothing due — every card is scheduled for later. Nice work."); return; }
+    $("review-area").style.display = ""; showReview();
+    $("review-area").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  function showReview() {
+    var c = review.queue[review.pos]; if (!c) return;
+    review.shown = false;
+    $("review-card").textContent = c.front;
+    $("review-pos").textContent = "Review " + (review.pos + 1) + " of " + review.queue.length + " — recall the answer, then reveal";
+    $("review-btns").style.display = "none";
+  }
+
+  /* ---------- Wiring ---------- */
+  document.addEventListener("DOMContentLoaded", function () {
+    $("sample-btn").addEventListener("click", function () { $("notes").value = SAMPLE; $("notes").focus(); });
+    $("build-btn").addEventListener("click", buildDeck);
+    $("deck-select").addEventListener("change", function () { currentId = this.value; render(); });
+    $("card-list").addEventListener("change", function (e) {
+      var d = current(); if (!d) return;
+      var i = parseInt(e.target.getAttribute("data-i"), 10);
+      if (e.target.classList.contains("f-in")) d.cards[i].front = e.target.value;
+      if (e.target.classList.contains("b-in")) d.cards[i].back = e.target.value;
+      save(); renderPrint(d);
+    });
+    $("card-list").addEventListener("click", function (e) {
+      if (!e.target.classList.contains("del")) return;
+      var d = current(); var i = parseInt(e.target.getAttribute("data-i"), 10);
+      delete d.srs[d.cards[i].id]; d.cards.splice(i, 1); save(); render();
+    });
+    $("add-card").addEventListener("click", function () {
+      var d = current(); if (!d) return;
+      d.cards.push({ id: uid(), front: "New question", back: "New answer", kind: "manual" }); save(); render();
+    });
+    $("delete-deck").addEventListener("click", function () {
+      if (!confirm("Delete this deck from this browser?")) return;
+      decks = decks.filter(function (d) { return d.id !== currentId; });
+      currentId = decks.length ? decks[0].id : null; save(); render();
+    });
+    $("export-btn").addEventListener("click", function () {
+      var d = current(); if (!d) return;
+      var blob = new Blob([JSON.stringify(d, null, 2)], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = d.name.replace(/[^\w-]+/g, "-").toLowerCase() + "-cramkit-deck.json";
+      document.body.appendChild(a); a.click(); a.remove();
+      if (window.noteGenuineDownload) window.noteGenuineDownload();
+    });
+    $("import-file").addEventListener("change", function () {
+      var f = this.files[0]; if (!f) return;
+      var r = new FileReader();
+      r.onload = function () {
+        try {
+          var d = JSON.parse(r.result);
+          if (!d.cards || !Array.isArray(d.cards)) throw new Error("bad deck");
+          d.id = uid(); d.srs = d.srs || {}; d.quiz = d.quiz || [];
+          d.cards.forEach(function (c) { if (!c.id) c.id = uid(); });
+          decks.unshift(d); currentId = d.id; save(); render();
+        } catch (e) { alert("That file doesn't look like a CramKit deck."); }
+      };
+      r.readAsText(f);
+    });
+    $("print-btn").addEventListener("click", function () { window.print(); });
+    $("study-btn").addEventListener("click", function () { startStudy(false); });
+    $("shuffle-btn").addEventListener("click", function () { startStudy(true); });
+    $("study-card").addEventListener("click", function () {
+      var c = study.list[study.pos]; if (!c) return;
+      study.flipped = !study.flipped;
+      $("study-card").textContent = study.flipped ? c.back : c.front;
+    });
+    $("study-next").addEventListener("click", function () { if (study.pos < study.list.length - 1) { study.pos++; showCard(); } });
+    $("study-prev").addEventListener("click", function () { if (study.pos > 0) { study.pos--; showCard(); } });
+    $("quiz-btn").addEventListener("click", startQuiz);
+    $("review-btn").addEventListener("click", startReview);
+    $("review-card").addEventListener("click", function () {
+      var c = review.queue[review.pos]; if (!c || review.shown) return;
+      review.shown = true; $("review-card").textContent = c.front + "\n—\n" + c.back;
+      $("review-btns").style.display = "";
+    });
+    function grade(known) {
+      var d = current(); var c = review.queue[review.pos]; if (!d || !c) return;
+      window.CramKit.reviewCard(d.srs, c.id, known, Date.now()); save();
+      review.pos++;
+      if (review.pos < review.queue.length) showReview();
+      else { $("review-area").style.display = "none"; render(); alert("Review done. Cards you knew move up a box; cards you missed come back tomorrow."); }
+    }
+    $("know-btn").addEventListener("click", function () { grade(true); });
+    $("dontknow-btn").addEventListener("click", function () { grade(false); });
+    render();
+  });
+})();
