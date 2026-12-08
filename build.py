@@ -2,6 +2,8 @@
 """CramKit — paste your notes, get flashcards, auto-quizzes and a spaced-repetition plan.
 Static build, fleet pattern. Colour #AD1457 (hard raspberry) on white.
 Everything runs in the visitor's browser — notes never leave the device."""
+import datetime
+import json
 import os
 
 BASE = "https://cramkit.pages.dev"
@@ -28,7 +30,9 @@ SIBLINGS = [
 
 def head(title, desc, path, ld_extra="", noindex=False):
     url = BASE + path
-    ld = ('{"@context":"https://schema.org","@type":"WebSite","name":"CramKit","url":"' + BASE + '/"}')
+    # The 404 is noindex and carries no JSON-LD at all.
+    ld = '' if noindex else ('<script type="application/ld+json">'
+                             '{"@context":"https://schema.org","@type":"WebSite","name":"CramKit","url":"' + BASE + '/"}</script>')
     robots = '<meta name="robots" content="noindex, follow">' if noindex else ''
     canon = '' if noindex else f'<link rel="canonical" href="{url}">'
     # GA property is created in the launch chain; the gtag block is added then (fleet pattern).
@@ -46,12 +50,16 @@ def head(title, desc, path, ld_extra="", noindex=False):
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{BASE}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CramKit — free flashcards, quizzes and spaced repetition from your own notes">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{BASE}/assets/og.png">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/css/style.css">
-<script type="application/ld+json">{ld}</script>
+{ld}
 {ld_extra}
 </head>
 <body>
@@ -73,7 +81,7 @@ def footer():
 <p><strong>CramKit</strong> — free flashcards, quizzes and spaced repetition from your own notes.
 No sign-up. No credits. Nothing uploaded.</p>
 <p class="fleet">More free tools: {sib}</p>
-<p>© 2026 CramKit · <a href="/privacy/">Privacy</a> · <a href="/about/">About</a> · <span class="sponsored-slot"></span></p>
+<p>© 2026 CramKit · <a href="/privacy/">Privacy</a> · <a href="/about/">About</a></p>
 </div></footer>
 <script src="/assets/js/ads.js"></script>
 </body>
@@ -83,6 +91,33 @@ No sign-up. No credits. Nothing uploaded.</p>
 
 def ad_slot(name):
     return f'<div class="ad-slot" data-ad-slot="{name}"></div>'
+
+
+LD_APP = ('<script type="application/ld+json">' + json.dumps({
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "CramKit",
+    "url": BASE + "/",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires a web browser",
+    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+    "description": "Paste your notes and get flashcards, an auto-quiz and a spaced-repetition plan. Free, unlimited, no sign-up.",
+}) + '</script>')
+
+# FAQ built ONLY from questions the guide page itself answers (formats + Leitner).
+LD_GUIDE_FAQ = ('<script type="application/ld+json">' + json.dumps({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+        {"@type": "Question",
+         "name": "What note formats does CramKit understand?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Four formats cover almost everything: definitions (Term: the definition, also with a dash — Term — the definition), questions and answers (Q: ... A: ... on one line or with the A: on the line after), fill-in-the-blank cloze (put the answer in [square brackets] and CramKit hides it behind a blank), and term blocks (a short line on its own, followed by its explanation on the next line)."}},
+        {"@type": "Question",
+         "name": "How does the Leitner study plan work?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Every card sits in one of five boxes. The return intervals are: the same day for Box 1, then 1, 2, 4 and 7 days for Boxes 2 to 5. Get a card right in the review queue and it moves up a box and comes back later. Miss it and it drops back to Box 1 and is due again straight away — later the same day. Cards in Box 5 are mastered."}},
+    ],
+}) + '</script>')
 
 
 INDEX_BODY = f"""
@@ -127,15 +162,29 @@ auto-quizzes and spaced repetition until they stick.</p>
 
 <h2 style="margin-top:34px">Study</h2>
 <p class="sub" id="srs-summary"></p>
+<p class="sub" id="progress-summary" title="Mastery = the share of this deck's cards sitting in Leitner boxes 4–5 (strong + mastered)"></p>
+<div class="planner">
+<label for="exam-date">My exam is on</label>
+<input type="date" id="exam-date">
+<p class="sub" id="plan-line"></p>
+</div>
 <div class="row">
 <button class="btn" id="study-btn">Flip through cards</button>
 <button class="btn ghost" id="shuffle-btn">Shuffle &amp; study</button>
 <button class="btn ghost" id="review-btn">Start review queue</button>
 </div>
 <div id="study-area" style="display:none;margin-top:18px">
-<div class="flashcard" id="study-card" title="Tap to flip"></div>
+<div class="flashcard" id="study-card" title="Tap to flip"><div class="fc-inner"><div class="fc-face fc-front" id="study-front"></div><div class="fc-face fc-back" id="study-back"></div></div></div>
 <p class="small" id="study-pos"></p>
 <div class="row"><button class="btn ghost small" id="study-prev">← Prev</button><button class="btn ghost small" id="study-next">Next →</button></div>
+<div id="study-done" style="display:none">
+<p class="done-msg">You finished this deck 🎉</p>
+<div class="row">
+<button class="btn" id="study-again-shuffle">Shuffle &amp; study again</button>
+<button class="btn ghost" id="study-to-quiz">Start auto-quiz</button>
+<button class="btn ghost" id="study-to-review">Start review queue</button>
+</div>
+</div>
 </div>
 <div id="review-area" style="display:none;margin-top:18px">
 <div class="flashcard" id="review-card" title="Tap to reveal the answer"></div>
@@ -148,8 +197,14 @@ auto-quizzes and spaced repetition until they stick.</p>
 
 <h2 style="margin-top:34px">Quiz me</h2>
 <p class="sub" id="quiz-summary"></p>
+<div class="row" id="quiz-types" role="group" aria-label="Question types">
+<label class="chip"><input type="checkbox" id="qt-mcq" checked> Multiple choice</label>
+<label class="chip"><input type="checkbox" id="qt-tf"> True or false</label>
+<label class="chip"><input type="checkbox" id="qt-typed"> Type the answer</label>
+</div>
 <button class="btn" id="quiz-btn">Start auto-quiz</button>
 <div id="quiz-area" style="display:none;margin-top:16px">
+<p class="small" id="quiz-note"></p>
 <h3 id="quiz-q"></h3>
 <div id="quiz-opts"></div>
 <p class="small" id="quiz-status"></p>
@@ -196,8 +251,9 @@ CramKit hides it behind a blank on the front of the card.</p>
 {ad_slot("in-content")}
 <h2>How the study plan works</h2>
 <p>CramKit uses the Leitner system. Every card sits in one of five boxes. Get a card right in the
-review queue and it moves up a box and comes back later (1, 2, 4, then 7 days). Miss it and it
-drops back to Box 1 and returns tomorrow. Cards in Box 5 are mastered. It is the simplest
+review queue and it moves up a box and comes back later — the return intervals are the same day
+for Box 1, then 1, 2, 4 and 7 days for Boxes 2 to 5. Miss it and it drops back to Box 1 and is
+due again straight away — later the same day. Cards in Box 5 are mastered. It is the simplest
 spaced-repetition method that actually works — and it runs entirely in your browser.</p>
 <h2>Study tips that pair well with CramKit</h2>
 <p><strong>Make cards the same day as the class.</strong> Writing the notes is half the learning;
@@ -257,18 +313,18 @@ NOTFOUND_BODY = """
 """
 
 
-def page(fname, title, desc, path, body, scripts="", noindex=False):
-    html = head(title, desc, path, noindex=noindex) + header() + body + footer()
+def page(fname, title, desc, path, body, scripts="", noindex=False, ld_extra=""):
+    html = head(title, desc, path, ld_extra=ld_extra, noindex=noindex) + header() + body + footer()
     with open(os.path.join(ROOT, fname), "w", encoding="utf-8") as f:
         f.write(html)
 
 
 def main():
     page("index.html", "CramKit — Free Flashcards, Quizzes & Spaced Repetition From Your Notes",
-         "Paste your notes and get flashcards, an auto-quiz and a spaced-repetition plan. Free, unlimited, no sign-up — your notes never leave your device.", "/", INDEX_BODY)
+         "Paste your notes and get flashcards, an auto-quiz and a spaced-repetition plan. Free, unlimited, no sign-up — your notes never leave your device.", "/", INDEX_BODY, ld_extra=LD_APP)
     os.makedirs(os.path.join(ROOT, "guide"), exist_ok=True)
     page(os.path.join("guide", "index.html"), "How CramKit Reads Your Notes — Formats & Study Guide",
-         "The four note formats CramKit turns into flashcards, plus how the Leitner spaced-repetition plan works.", "/guide/", GUIDE_BODY)
+         "The four note formats CramKit turns into flashcards, plus how the Leitner spaced-repetition plan works.", "/guide/", GUIDE_BODY, ld_extra=LD_GUIDE_FAQ)
     os.makedirs(os.path.join(ROOT, "about"), exist_ok=True)
     page(os.path.join("about", "index.html"), "About CramKit — The Free, Private Study-Deck Maker",
          "Why CramKit exists: flashcards from your own notes, with no credits, no subscription and no uploads.", "/about/", ABOUT_BODY)
@@ -278,9 +334,10 @@ def main():
     page("404.html", "Page not found — CramKit", "That page doesn't exist.", "/404.html", NOTFOUND_BODY, noindex=True)
 
     urls = ["/", "/guide/", "/about/", "/privacy/"]
+    lastmod = datetime.date.today().isoformat()
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u in urls:
-        sm.append(f"<url><loc>{BASE}{u}</loc></url>")
+        sm.append(f"<url><loc>{BASE}{u}</loc><lastmod>{lastmod}</lastmod></url>")
     sm.append("</urlset>")
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write("\n".join(sm) + "\n")

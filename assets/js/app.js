@@ -34,7 +34,10 @@
       cards: res.cards.map(function (c) { return { id: uid(), front: c.front, back: c.back, kind: c.kind }; }),
       srs: {}, quiz: [] };
     decks.unshift(deck); currentId = deck.id; save();
-    $("build-msg").textContent = "Made " + deck.cards.length + " cards" + (res.skipped ? " (" + res.skipped + " line" + (res.skipped === 1 ? "" : "s") + " didn't match a card pattern — edit or add them below)" : "") + ". Your deck is saved in this browser.";
+    var notes = [];
+    if (res.skipped) notes.push(res.skipped + " line" + (res.skipped === 1 ? "" : "s") + " didn't match a pattern");
+    if (res.duplicates) notes.push(res.duplicates + " duplicate term" + (res.duplicates === 1 ? "" : "s") + " dropped — first version kept");
+    $("build-msg").textContent = "Made " + deck.cards.length + " cards." + (notes.length ? " (" + notes.join(" · ") + ".)" : "") + " Your deck is saved in this browser.";
     render();
   }
 
@@ -53,11 +56,42 @@
         '<button class="del" data-i="' + i + '" aria-label="Delete card">×</button></div>';
     }).join("");
     var counts = window.CramKit.boxCounts(d.srs, d.cards.map(function (c) { return c.id; }));
-    var due = window.CramKit.dueCards(d.srs, d.cards.map(function (c) { return c.id; }), Date.now()).length;
+    var now = Date.now();
+    var due = window.CramKit.dueCards(d.srs, d.cards.map(function (c) { return c.id; }), now).length;
     $("srs-summary").textContent = "Review queue: " + due + " due · New " + counts[0] + " · Learning " + (counts[1] + counts[2]) + " · Strong " + (counts[3] + counts[4]) + " · Mastered " + counts[5];
+    var total = d.cards.length;
+    var mastery = total ? Math.round((counts[4] + counts[5]) / total * 100) : 0;
+    var dueTomorrow = 0;
+    d.cards.forEach(function (c) {
+      var s = d.srs[c.id];
+      if (s && s.due > now && s.due <= now + 86400000) dueTomorrow++;
+    });
+    $("progress-summary").textContent = "Mastery: " + mastery + "% · due tomorrow: " + dueTomorrow;
+    renderPlan(d);
     var last = d.quiz[d.quiz.length - 1];
     $("quiz-summary").textContent = last ? ("Last quiz: " + last.score + "/" + last.total + " on " + new Date(last.at).toLocaleDateString()) : "No quiz taken on this deck yet.";
     renderPrint(d);
+  }
+
+  /* ---------- Exam-date planner (all arithmetic lives in engine planFor) ---------- */
+  function renderPlan(d) {
+    var input = $("exam-date"), line = $("plan-line");
+    if (!input || !line) return;
+    if (document.activeElement !== input) input.value = d.examDate || "";
+    if (!d.examDate) {
+      line.textContent = "Set your exam date and CramKit will pace the new cards for you.";
+      return;
+    }
+    var examMs = Date.parse(d.examDate);
+    if (isNaN(examMs)) { line.textContent = "Set your exam date and CramKit will pace the new cards for you."; return; }
+    var plan = window.CramKit.planFor(d, examMs, Date.now());
+    if (plan.daysLeft === 0) {
+      line.textContent = "Exam day — just review what's due.";
+    } else {
+      line.textContent = "Exam in " + plan.daysLeft + " day" + (plan.daysLeft === 1 ? "" : "s") + " · " +
+        plan.newCards + " new cards to learn · about " + plan.dailyNewTarget + " new cards a day + reviews (" +
+        plan.dueNow + " due now, " + plan.dueTomorrow + " due tomorrow)";
+    }
   }
   function renderPrint(d) {
     $("print-sheet").innerHTML = "<h2>" + esc(d.name) + " — CramKit print sheet</h2><table>" +
@@ -70,32 +104,116 @@
     var d = current(); if (!d) return;
     study.list = d.cards.slice();
     if (shuffle) { for (var i = study.list.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = study.list[i]; study.list[i] = study.list[j]; study.list[j] = t; } }
-    study.pos = 0; showCard();
+    study.pos = 0;
     $("study-area").style.display = "";
+    $("study-done").style.display = "none";
+    if (!study.list.length) {
+      $("study-card").style.display = "none";
+      $("study-pos").textContent = "This deck has no cards yet — add some above.";
+    } else {
+      $("study-card").style.display = "";
+      showCard();
+    }
     $("study-area").scrollIntoView({ behavior: "smooth", block: "center" });
   }
   function showCard() {
     var c = study.list[study.pos]; if (!c) return;
     study.flipped = false;
-    $("study-card").textContent = c.front;
+    $("study-card").classList.remove("flipped");
+    $("study-front").textContent = c.front;
+    $("study-back").textContent = c.back;
     $("study-pos").textContent = "Card " + (study.pos + 1) + " of " + study.list.length + " — tap the card to flip";
+  }
+  function finishStudy() {
+    $("study-card").style.display = "none";
+    $("study-pos").textContent = "";
+    $("study-done").style.display = "";
   }
 
   /* ---------- Quiz mode ---------- */
   var quiz = { qs: [], pos: 0, score: 0 };
+  function selectedQuizTypes() {
+    var types = [];
+    if ($("qt-mcq").checked) types.push("mcq");
+    if ($("qt-tf").checked) types.push("tf");
+    if ($("qt-typed").checked) types.push("typed");
+    return types;
+  }
   function startQuiz() {
     var d = current(); if (!d) return;
-    quiz.qs = window.CramKit.makeQuiz(d.cards, Date.now() % 100000);
+    var types = selectedQuizTypes();
+    var fellBack = false;
+    if (!types.length) { types = ["mcq"]; fellBack = true; }
+    quiz.qs = window.CramKit.makeQuiz(d.cards, Date.now() % 100000, { types: types });
     if (quiz.qs.length < 1) { alert("Add at least 2 cards with different answers to run a quiz."); return; }
     quiz.pos = 0; quiz.score = 0;
+    $("quiz-note").textContent = fellBack ? "No question type was selected, so this quiz is multiple choice." : "";
     $("quiz-area").style.display = ""; showQuestion();
     $("quiz-area").scrollIntoView({ behavior: "smooth", block: "center" });
   }
+  function advanceQuiz(delay) {
+    setTimeout(function () {
+      quiz.pos++;
+      if (quiz.pos < quiz.qs.length) showQuestion();
+      else {
+        var d = current();
+        d.quiz.push({ at: Date.now(), score: quiz.score, total: quiz.qs.length }); save();
+        $("quiz-q").textContent = "Quiz finished — " + quiz.score + "/" + quiz.qs.length + ".";
+        $("quiz-opts").innerHTML = "";
+        $("quiz-status").textContent = "";
+        render();
+      }
+    }, delay);
+  }
+  function typedIsRight(input, expected) {
+    if (window.CramKit.checkTyped) return window.CramKit.checkTyped(input, expected);
+    var norm = function (s) { return String(s).toLowerCase().replace(/\s+/g, " ").trim().replace(/[.!?]+$/, ""); };
+    return norm(input) === norm(expected);
+  }
   function showQuestion() {
     var q = quiz.qs[quiz.pos];
+    var type = q.type || "mcq";
+    $("quiz-status").textContent = "Question " + (quiz.pos + 1) + " of " + quiz.qs.length + " · Score " + quiz.score;
+    if (type === "tf") {
+      $("quiz-q").textContent = q.front + " — true or false: “" + q.statement + "”";
+      $("quiz-opts").innerHTML = '<button class="opt" data-v="true">True</button><button class="opt" data-v="false">False</button>';
+      Array.prototype.forEach.call($("quiz-opts").children, function (btn) {
+        btn.addEventListener("click", function () {
+          var right = (btn.getAttribute("data-v") === "true") === q.answer;
+          if (right) quiz.score++;
+          btn.classList.add(right ? "right" : "wrong");
+          Array.prototype.forEach.call($("quiz-opts").children, function (b) {
+            b.disabled = true;
+            if ((b.getAttribute("data-v") === "true") === q.answer) b.classList.add("right");
+          });
+          $("quiz-status").textContent = (right ? "Correct. " : "Not quite — that statement is " + (q.answer ? "true" : "false") + ". ") + "Score " + quiz.score + " of " + quiz.qs.length;
+          advanceQuiz(1100);
+        });
+      });
+      return;
+    }
+    if (type === "typed") {
+      $("quiz-q").textContent = q.front;
+      $("quiz-opts").innerHTML = '<div class="row" style="margin-top:0"><input type="text" id="typed-in" placeholder="Type the answer" autocomplete="off" style="flex:1;min-width:0"><button class="btn" id="typed-check">Check</button></div>';
+      var input = $("typed-in");
+      input.focus();
+      var submit = function () {
+        if (input.disabled) return;
+        var right = typedIsRight(input.value, q.answer);
+        if (right) quiz.score++;
+        input.disabled = true; $("typed-check").disabled = true;
+        input.classList.add(right ? "right" : "wrong");
+        $("quiz-status").textContent = right ? ("Correct. Score " + quiz.score + " of " + quiz.qs.length)
+          : ("Not quite — the answer is: " + q.answer + ". Score " + quiz.score + " of " + quiz.qs.length);
+        advanceQuiz(right ? 1100 : 1800);
+      };
+      $("typed-check").addEventListener("click", submit);
+      input.addEventListener("keydown", function (e) { if (e.key === "Enter") submit(); });
+      return;
+    }
+    // Multiple choice (default)
     $("quiz-q").textContent = q.front;
     $("quiz-opts").innerHTML = q.options.map(function (o, i) { return '<button class="opt" data-i="' + i + '">' + esc(o) + "</button>"; }).join("");
-    $("quiz-status").textContent = "Question " + (quiz.pos + 1) + " of " + quiz.qs.length + " · Score " + quiz.score;
     Array.prototype.forEach.call($("quiz-opts").children, function (btn) {
       btn.addEventListener("click", function () {
         var pick = parseInt(btn.getAttribute("data-i"), 10);
@@ -105,16 +223,7 @@
         if (!right) $("quiz-opts").children[q.answerIndex].classList.add("right");
         Array.prototype.forEach.call($("quiz-opts").children, function (b) { b.disabled = true; });
         $("quiz-status").textContent = (right ? "Correct. " : "Not quite — the answer is highlighted. ") + "Score " + quiz.score + " of " + quiz.qs.length;
-        setTimeout(function () {
-          quiz.pos++;
-          if (quiz.pos < quiz.qs.length) showQuestion();
-          else {
-            var d = current();
-            d.quiz.push({ at: Date.now(), score: quiz.score, total: quiz.qs.length }); save();
-            $("quiz-q").textContent = "Quiz finished — " + quiz.score + "/" + quiz.qs.length + ".";
-            $("quiz-opts").innerHTML = ""; render();
-          }
-        }, 1100);
+        advanceQuiz(1100);
       });
     });
   }
@@ -193,10 +302,25 @@
     $("study-card").addEventListener("click", function () {
       var c = study.list[study.pos]; if (!c) return;
       study.flipped = !study.flipped;
-      $("study-card").textContent = study.flipped ? c.back : c.front;
+      $("study-card").classList.toggle("flipped", study.flipped);
     });
-    $("study-next").addEventListener("click", function () { if (study.pos < study.list.length - 1) { study.pos++; showCard(); } });
-    $("study-prev").addEventListener("click", function () { if (study.pos > 0) { study.pos--; showCard(); } });
+    $("study-next").addEventListener("click", function () {
+      if (!study.list.length) return;
+      if (study.pos < study.list.length - 1) { study.pos++; showCard(); }
+      else finishStudy();
+    });
+    $("study-prev").addEventListener("click", function () {
+      if (!study.list.length) return;
+      if (study.pos > 0) { study.pos--; showCard(); }
+      else $("study-pos").textContent = "Card 1 of " + study.list.length + " — you're on the first card. Tap the card to flip";
+    });
+    $("study-again-shuffle").addEventListener("click", function () { startStudy(true); });
+    $("study-to-quiz").addEventListener("click", startQuiz);
+    $("study-to-review").addEventListener("click", startReview);
+    $("exam-date").addEventListener("change", function () {
+      var d = current(); if (!d) return;
+      d.examDate = this.value || null; save(); renderPlan(d);
+    });
     $("quiz-btn").addEventListener("click", startQuiz);
     $("review-btn").addEventListener("click", startReview);
     $("review-card").addEventListener("click", function () {
@@ -209,7 +333,7 @@
       window.CramKit.reviewCard(d.srs, c.id, known, Date.now()); save();
       review.pos++;
       if (review.pos < review.queue.length) showReview();
-      else { $("review-area").style.display = "none"; render(); alert("Review done. Cards you knew move up a box; cards you missed come back tomorrow."); }
+      else { $("review-area").style.display = "none"; render(); alert("Review done. Cards you knew move up a box; cards you missed drop back to Box 1 and are due again straight away — later the same day."); }
     }
     $("know-btn").addEventListener("click", function () { grade(true); });
     $("dontknow-btn").addEventListener("click", function () { grade(false); });

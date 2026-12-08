@@ -80,5 +80,82 @@ eq("due includes new + due", E.dueCards(state, ["a", "b"], now), ["a", "b"]);
 eq("not due before its time", E.dueCards(state, ["a"], now - 1).length, 0); // a.due == now, not yet due at now-1
 eq("box counts", E.boxCounts(state, ["a", "b"]), [1, 1, 0, 0, 0, 0]);
 
+// --- A: hyphenated terms parse in all 4 definition formats ---
+r = E.parseNotes("X-ray: a form of radiation");
+eq("hyphen colon front", r.cards.map(c => c.front), ["X-ray"]);
+r = E.parseNotes("well-known — famous and widely recognised");
+eq("hyphen em-dash front", r.cards.map(c => c.front), ["well-known"]);
+r = E.parseNotes("mother-in-law – the mother of a spouse");
+eq("hyphen en-dash front", r.cards.map(c => c.front), ["mother-in-law"]);
+r = E.parseNotes("follow-up - a check on progress");
+eq("hyphen spaced-hyphen front", r.cards.map(c => c.front), ["follow-up"]);
+r = E.parseNotes("X-ray: a form of radiation\nwell-known — famous and widely recognised\nmother-in-law – the mother of a spouse\nfollow-up - a check on progress");
+eq("hyphen all formats count", r.cards.length, 4);
+eq("hyphen all formats kind", r.cards.map(c => c.kind), ["definition", "definition", "definition", "definition"]);
+
+// --- B: duplicates counted, first kept ---
+r = E.parseNotes("Term: one\nTERM: two");
+eq("duplicates count", r.duplicates, 1);
+eq("duplicates keep first", [r.cards.length, r.cards[0].back], [1, "one"]);
+r = E.parseNotes("Term: one");
+eq("no duplicates", r.duplicates, 0);
+
+// --- C: time-colon guard (no card mangled at the time colon) ---
+r = E.parseNotes("Meeting at 10:30 in the morning: bring notes");
+ok("time-colon no mangled front", r.cards.every(c => c.front !== "Meeting at 10"));
+ok("time-colon sane split or skipped",
+  r.cards.length === 0 || (r.cards.length === 1 && r.cards[0].front === "Meeting at 10:30 in the morning" && r.cards[0].back === "bring notes"));
+
+// --- D: multi-cloze — one card per bracket ---
+r = E.parseNotes("The capital of France is [Paris] and the capital of Spain is [Madrid].");
+eq("multi-cloze count", r.cards.length, 2);
+eq("multi-cloze backs", r.cards.map(c => c.back), ["Paris", "Madrid"]);
+eq("multi-cloze fronts", r.cards.map(c => c.front), [
+  "The capital of France is _____ and the capital of Spain is Madrid.",
+  "The capital of France is Paris and the capital of Spain is _____."
+]);
+eq("multi-cloze kinds", r.cards.map(c => c.kind), ["cloze", "cloze"]);
+
+// --- E: quiz TF + typed types ---
+ok("mcq default type field", quiz.every(q => q.type === "mcq"));
+const tf = E.makeQuiz(cards, 7, { types: ["tf"] });
+eq("tf count", tf.length, 4);
+ok("tf all typed tf", tf.every(q => q.type === "tf"));
+ok("tf deterministic", JSON.stringify(E.makeQuiz(cards, 7, { types: ["tf"] })) === JSON.stringify(tf));
+ok("tf has true and false", tf.some(q => q.answer === true) && tf.some(q => q.answer === false));
+ok("tf answer flags correct", tf.every(q => {
+  const card = cards.find(c => c.front === q.front);
+  const shownBack = q.statement.slice(q.front.length + 3); // after "front → "
+  return q.answer ? shownBack === card.back : (shownBack !== card.back && cards.some(c => c.front !== q.front && c.back === shownBack));
+}));
+eq("tf too few distinct backs", E.makeQuiz([{ front: "x", back: "same" }, { front: "y", back: "same" }], 1, { types: ["tf"] }).length, 0);
+const typed = E.makeQuiz(cards, 3, { types: ["typed"] });
+eq("typed count", typed.length, 4);
+ok("typed shape", typed.every((q, i) => q.type === "typed" && q.front === cards[i].front && q.answer === cards[i].back));
+ok("checkTyped case", E.checkTyped("  PARIS ", "Paris"));
+ok("checkTyped extra spaces", E.checkTyped("new   york", "New York"));
+ok("checkTyped trailing period", E.checkTyped("Paris.", "Paris"));
+ok("checkTyped trailing punctuation", E.checkTyped("Paris?!", "Paris"));
+ok("checkTyped wrong rejected", !E.checkTyped("London", "Paris"));
+ok("checkTyped leading 'the' not stripped", !E.checkTyped("Hague", "The Hague"));
+
+// --- F: planFor on a hand-computed fixture ---
+const P_NOW = 1700000000000, P_DAY = 86400000;
+const planDeck = {
+  cards: [{ id: "a" }, { id: "b" }, { id: "c" }, { id: "d" }, { id: "e" }, { id: "f" }, { id: "g" }],
+  srs: {
+    a: { box: 1, due: P_NOW },                    // due now
+    b: { box: 2, due: P_NOW + P_DAY },            // due tomorrow (boundary, inclusive)
+    c: { box: 3, due: P_NOW + P_DAY + 1 },        // neither
+    d: { box: 0, due: P_NOW + 2 * P_DAY },        // new (box 0)
+    // e, f: no SRS entry -> new
+    g: { box: 1, due: P_NOW - 1000 }              // due now (overdue)
+  }
+};
+eq("planFor fixture", E.planFor(planDeck, P_NOW + 6 * P_DAY, P_NOW),
+  { daysLeft: 6, totalCards: 7, newCards: 3, dueNow: 2, dueTomorrow: 1, dailyNewTarget: 1 });
+eq("planFor exam passed", E.planFor(planDeck, P_NOW - P_DAY, P_NOW),
+  { daysLeft: 0, totalCards: 7, newCards: 3, dueNow: 2, dueTomorrow: 1, dailyNewTarget: 3 });
+
 console.log(`\nCramKit engine tests: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
