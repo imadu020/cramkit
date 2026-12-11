@@ -101,3 +101,11 @@ the websites login returns; owner-browser rendered-eye verdict.
 5. How many flashcards a day before your exam — spaced repetition plan
 
 Commit / live verification / IndexNow: see below (filled at ship time).
+
+## Ship record
+
+- Commit `bd2acdf` pushed to origin/main (ls-remote verified
+  bd2acdf668ca9329bc574f2a9a6a57c705c5b395).
+- Live verification: all 12 sitemap URLs + sitemap.xml returned 200 with new
+  content (homepage title "Free Flashcard Maker — … | CramKit").
+- IndexNow: POST api.indexnow.org with all 12 URLs → HTTP 200.
