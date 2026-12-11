@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Printable Flashcards Maker — Free Print Sheets & Cut-Out Cards | CramKit</title>
+<meta name="description" content="Make printable flashcards free: print a clean question/answer sheet or cut-out fold-over cards from your own notes. No sign-up, nothing uploaded.">
+<link rel="canonical" href="https://cramkit.pages.dev/printable-flashcards/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CramKit">
+<meta property="og:title" content="Printable Flashcards Maker — Free Print Sheets & Cut-Out Cards | CramKit">
+<meta property="og:description" content="Make printable flashcards free: print a clean question/answer sheet or cut-out fold-over cards from your own notes. No sign-up, nothing uploaded.">
+<meta property="og:url" content="https://cramkit.pages.dev/printable-flashcards/">
+<meta property="og:image" content="https://cramkit.pages.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CramKit — free flashcards, quizzes and spaced repetition from your own notes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Printable Flashcards Maker — Free Print Sheets & Cut-Out Cards | CramKit">
+<meta name="twitter:description" content="Make printable flashcards free: print a clean question/answer sheet or cut-out fold-over cards from your own notes. No sign-up, nothing uploaded.">
+<meta name="twitter:image" content="https://cramkit.pages.dev/assets/og.png">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"CramKit","url":"https://cramkit.pages.dev/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Printable Flashcards Maker \u2014 Free Print Sheets & Cut-Out Cards", "url": "https://cramkit.pages.dev/printable-flashcards/", "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "browserRequirements": "Requires a web browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Make printable flashcards free: print a clean question/answer sheet or cut-out fold-over cards from your own notes. No sign-up, nothing uploaded."}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I save printable flashcards as a PDF?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Press Print Q/A sheet or Print cut-out cards, then choose Save as PDF in your browser's print dialog instead of a printer."}}, {"@type": "Question", "name": "Do the printed cards include ads or the website?", "acceptedAnswer": {"@type": "Answer", "text": "No. The print layout contains only your deck name and your cards."}}, {"@type": "Question", "name": "Can I print flashcards I imported from Quizlet or CSV?", "acceptedAnswer": {"@type": "Answer", "text": "Yes \u2014 import the set first (paste the Quizlet export or load the CSV), then print. Imported decks behave exactly like decks made from notes."}}]}</script>
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="logo" href="/">Cram<span>Kit</span></a>
+<nav class="main"><a href="/flashcard-maker/">Flashcard maker</a><a href="/quiz-maker-from-notes/">Quiz maker</a><a href="/guide/">Study guide</a><a href="/about/">About</a></nav>
+</div></header>
+
+<section class="hero"><div class="wrap">
+<h1>Printable flashcards — print sheets and cut-out cards, free.</h1>
+<p>Build a deck from your notes, then print it: a tidy Q/A sheet for last-hour revision, or cut-out cards that fold along the dashed line.</p>
+<p class="free-line">Free · Unlimited · No sign-up · Your notes never leave your device</p>
+</div></section>
+<div class="wrap">
+<div class="ad-slot" data-ad-slot="page-top"></div>
+
+<section id="maker" style="padding-top:26px">
+<div class="tool">
+<label for="notes">Your notes — one card per line works best (see the <a href="/guide/">formats guide</a>). You can also drop a .txt, .csv or .tsv file here.</label>
+<textarea id="notes" placeholder="Photosynthesis: the process plants use to turn sunlight, water and carbon dioxide into oxygen and glucose&#10;Q: What is the powerhouse of the cell? A: The mitochondria&#10;The French Revolution began in [1789].&#10;hola | hello"></textarea>
+<p id="preview-msg" role="status"></p>
+<div class="row">
+<input type="text" id="deck-name" placeholder="Deck name (optional)" size="24">
+<button class="btn" id="build-btn">Make my deck</button>
+<button class="btn ghost" id="sample-btn">Try sample notes</button>
+</div>
+<p class="msg" id="build-msg" role="status"></p>
+</div>
+
+<div class="row" style="margin-top:22px">
+<label for="deck-select" style="font-weight:700">Your decks (saved in this browser):</label>
+<select id="deck-select"></select>
+<label class="btn ghost small" for="import-file" style="cursor:pointer">Import deck / CSV / TSV</label>
+<input type="file" id="import-file" accept="application/json,.json,.csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" style="display:none">
+</div>
+<p id="empty-area" class="sub">No decks yet — paste notes above and make your first one.</p>
+
+<div id="deck-area" style="display:none">
+<h2 style="margin-top:26px">Your cards</h2>
+<p class="small">Edit any card inline. Tap ★ to star a weak card, then study starred cards only.</p>
+<div id="card-list"></div>
+<div class="row">
+<button class="btn ghost small" id="add-card">+ Add a card</button>
+<button class="btn ghost small" id="export-btn">Export deck (JSON)</button>
+<button class="btn ghost small" id="export-csv-btn">Export CSV</button>
+<button class="btn ghost small" id="export-tsv-btn">Export for Anki / Quizlet (TSV)</button>
+<button class="btn ghost small" id="print-btn">Print Q/A sheet</button>
+<button class="btn ghost small" id="print-cards-btn">Print cut-out cards</button>
+<button class="btn ghost small" id="delete-deck">Delete deck</button>
+</div>
+
+<h2 style="margin-top:34px">Study</h2>
+<p class="sub" id="srs-summary"></p>
+<p class="sub" id="progress-summary" title="Mastery = the share of this deck's cards sitting in Leitner boxes 4–5 (strong + mastered)"></p>
+<div class="planner">
+<label for="exam-date">My exam is on</label>
+<input type="date" id="exam-date">
+<p class="sub" id="plan-line"></p>
+</div>
+<div class="row">
+<button class="btn" id="study-btn">Flip through cards</button>
+<button class="btn ghost" id="shuffle-btn">Shuffle &amp; study</button>
+<button class="btn ghost" id="study-starred-btn">Study ★ starred</button>
+<button class="btn ghost" id="review-btn">Start review queue</button>
+<label class="chip"><input type="checkbox" id="reverse-toggle"> Reverse cards (answer first)</label>
+</div>
+<div id="study-area" style="display:none;margin-top:18px">
+<div class="flashcard" id="study-card" title="Tap to flip"><div class="fc-inner"><div class="fc-face fc-front" id="study-front"></div><div class="fc-face fc-back" id="study-back"></div></div></div>
+<p class="small" id="study-pos"></p>
+<div class="row"><button class="btn ghost small" id="study-prev">← Prev</button><button class="btn ghost small" id="study-next">Next →</button><button class="btn ghost small" id="speak-study">🔊 Read aloud</button></div>
+<p class="small">Keyboard: Space flips, ← → move between cards.</p>
+<div id="study-done" style="display:none">
+<p class="done-msg">You finished this deck 🎉</p>
+<div class="row">
+<button class="btn" id="study-again-shuffle">Shuffle &amp; study again</button>
+<button class="btn ghost" id="study-to-quiz">Start auto-quiz</button>
+<button class="btn ghost" id="study-to-review">Start review queue</button>
+</div>
+</div>
+</div>
+<div id="review-area" style="display:none;margin-top:18px">
+<div class="flashcard" id="review-card" title="Tap to reveal the answer"></div>
+<p class="small" id="review-pos"></p>
+<div class="row"><button class="btn ghost small" id="speak-review">🔊 Read aloud</button></div>
+<div class="row" id="review-btns" style="display:none">
+<button class="btn" id="know-btn">I knew it</button>
+<button class="btn ghost" id="dontknow-btn">Didn't know</button>
+</div>
+</div>
+
+<h2 style="margin-top:34px">Quiz me</h2>
+<p class="sub" id="quiz-summary"></p>
+<div class="row" id="quiz-types" role="group" aria-label="Question types">
+<label class="chip"><input type="checkbox" id="qt-mcq" checked> Multiple choice</label>
+<label class="chip"><input type="checkbox" id="qt-tf"> True or false</label>
+<label class="chip"><input type="checkbox" id="qt-typed"> Type the answer</label>
+</div>
+<button class="btn" id="quiz-btn">Start auto-quiz</button>
+<div id="quiz-area" style="display:none;margin-top:16px">
+<p class="small" id="quiz-note"></p>
+<h3 id="quiz-q"></h3>
+<div id="quiz-opts"></div>
+<p class="small" id="quiz-status"></p>
+</div>
+
+<h2 style="margin-top:34px">Match game</h2>
+<p class="sub">Six pairs from this deck, shuffled. Tap a front, then its matching back — against the clock.</p>
+<button class="btn ghost" id="match-btn">Play Match</button>
+<div id="match-area" style="display:none">
+<p class="small" id="match-status" role="status"></p>
+<div class="match-grid" id="match-grid"></div>
+</div>
+</div>
+<div class="ad-slot" data-ad-slot="in-content"></div>
+</section>
+<div id="print-sheet"></div>
+<script src="/assets/js/engine.js"></script>
+<script src="/assets/js/app.js"></script>
+
+
+<section><h2>Two ways to print your deck</h2>
+<p><strong>Print Q/A sheet</strong> lays every card out as a numbered table — front in one column, back in the next.
+Cover the answer column with a sheet of paper and work down the list. It is the calm, screen-free final pass before
+an exam, and it doubles as a handout.</p>
+<p><strong>Print cut-out cards</strong> gives each card its own box: question on top, answer below a dashed fold line.
+Cut along the border, fold on the dashed line, and you have physical flashcards with the answer hidden on the back.</p>
+<p>Both use your browser's print dialog, so <em>Save as PDF</em> works too. Only the sheet prints — the rest of the
+page, including ads, stays off the paper.</p>
+<h2>Printing tips</h2>
+<p>Keep backs short so cards stay readable at arm's length. For a class set, export the deck as CSV and share the file;
+classmates can import it and print their own copy. Paper and screen pair well: drill on screen with
+<a href="/spaced-repetition-flashcards/">spaced repetition</a> during the week, print for the final morning.</p>
+</section>
+<section class="faq"><h2>Frequently asked questions</h2><details><summary>Can I save printable flashcards as a PDF?</summary><p>Yes. Press Print Q/A sheet or Print cut-out cards, then choose Save as PDF in your browser's print dialog instead of a printer.</p></details><details><summary>Do the printed cards include ads or the website?</summary><p>No. The print layout contains only your deck name and your cards.</p></details><details><summary>Can I print flashcards I imported from Quizlet or CSV?</summary><p>Yes — import the set first (paste the Quizlet export or load the CSV), then print. Imported decks behave exactly like decks made from notes.</p></details></section>
+<section><h2>More free study tools</h2><div class="tool-grid"><a class="tool-card" href="/flashcard-maker/"><strong>Free flashcard maker</strong><span>Make flashcards online from your notes — no sign-up, no card limit.</span></a><a class="tool-card" href="/quiz-maker-from-notes/"><strong>Quiz maker from notes</strong><span>Turn a deck into multiple-choice, true/false and typed-answer quizzes.</span></a><a class="tool-card" href="/spaced-repetition-flashcards/"><strong>Spaced repetition flashcards</strong><span>The 5-box Leitner schedule that brings cards back before you forget.</span></a><a class="tool-card" href="/import-flashcards-csv/"><strong>Import CSV / Quizlet / Anki</strong><span>Bring decks in as CSV, TSV or pasted Quizlet export; export back out.</span></a><a class="tool-card" href="/flashcard-match-game/"><strong>Flashcard match game</strong><span>Match fronts to backs against the clock — a fast final check.</span></a><a class="tool-card" href="/exam-study-planner/"><strong>Exam study planner</strong><span>How many new cards a day to finish before your exam date.</span></a><a class="tool-card" href="/quizlet-alternative/"><strong>Free Quizlet alternative</strong><span>No account, no credits, no caps — an honest side-by-side.</span></a></div></section>
+<p class="small">CramKit builds cards with patterns from your own text — it is not AI, and it never uploads your notes. Decks live only in this browser. Messy notes make messy cards, which is why every card is editable.</p>
+<div class="ad-slot" data-ad-slot="page-bottom"></div>
+</div>
+<footer class="site"><div class="wrap">
+<p><strong>CramKit</strong> — free flashcards, quizzes and spaced repetition from your own notes.
+No sign-up. No credits. Nothing uploaded.</p>
+<p class="fleet">Study tools: <a href="/flashcard-maker/">Free flashcard maker</a> · <a href="/quiz-maker-from-notes/">Quiz maker from notes</a> · <a href="/spaced-repetition-flashcards/">Spaced repetition flashcards</a> · <a href="/printable-flashcards/">Printable flashcards</a> · <a href="/import-flashcards-csv/">Import CSV / Quizlet / Anki</a> · <a href="/flashcard-match-game/">Flashcard match game</a> · <a href="/exam-study-planner/">Exam study planner</a> · <a href="/quizlet-alternative/">Free Quizlet alternative</a> · <a href="/guide/">Study guide</a></p>
+<p class="fleet">More free tools: <a href="https://test-arena-1nz.pages.dev">Test Arena</a> · <a href="https://word-solver-94j.pages.dev">Word Solver</a> · <a href="https://times-tables-world.pages.dev">Times Tables World</a> · <a href="https://can-dogs-eat.pages.dev">Can Dogs Eat?</a> · <a href="https://verb-conjugator.pages.dev">Verb Conjugator</a> · <a href="https://typingtesthub.pages.dev">Typing Test Hub</a> · <a href="https://web.scholarpath.workers.dev">ScholarPath</a></p>
+<p>© 2026 CramKit · <a href="/privacy/">Privacy</a> · <a href="/about/">About</a></p>
+</div></footer>
+<script src="/assets/js/ads.js"></script>
+</body>
+</html>

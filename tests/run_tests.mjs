@@ -157,5 +157,35 @@ eq("planFor fixture", E.planFor(planDeck, P_NOW + 6 * P_DAY, P_NOW),
 eq("planFor exam passed", E.planFor(planDeck, P_NOW - P_DAY, P_NOW),
   { daysLeft: 0, totalCards: 7, newCards: 3, dueNow: 2, dueTomorrow: 1, dailyNewTarget: 3 });
 
+
+// --- G: delimited paste (pipe / tab = Quizlet export) ---
+r = E.parseNotes("hola | hello\nCapital of France\tParis\nOsmosis: movement of water");
+eq("pipe+tab+def count", r.cards.length, 3);
+eq("pipe pair", [r.cards[0].front, r.cards[0].back], ["hola", "hello"]);
+eq("tab pair", [r.cards[1].front, r.cards[1].back], ["Capital of France", "Paris"]);
+
+// --- H: CSV/TSV import + export round-trip ---
+r = E.parseDelimited('front,back\n"What is H2O, exactly?","Water, mostly"\nCapital of France,Paris\nbadrow');
+eq("csv count", r.cards.length, 2);
+eq("csv quoted commas", [r.cards[0].front, r.cards[0].back], ["What is H2O, exactly?", "Water, mostly"]);
+eq("csv skipped", r.skipped, 1);
+r = E.parseDelimited("term\tdefinition\nhola\thello\ngracias\tthank you");
+eq("tsv header skipped", r.cards.map(c => c.front), ["hola", "gracias"]);
+const rt = E.parseDelimited(E.toCSV(cards));
+eq("csv round-trip", rt.cards.map(c => [c.front, c.back]), cards.map(c => [c.front, c.back]));
+const rt2 = E.parseDelimited(E.toTSV(cards));
+eq("tsv round-trip", rt2.cards.map(c => [c.front, c.back]), cards.map(c => [c.front, c.back]));
+ok("csv escapes quotes", E.toCSV([{front:'say "hi"', back:"x"}]).includes('"say ""hi"""'));
+
+// --- I: match game ---
+const m = E.makeMatch(cards, 5, 3);
+eq("match pairs", m.pairs, 3);
+eq("match tiles", m.tiles.length, 6);
+ok("match each pair once per side", [0,1,2].every(i =>
+  m.tiles.filter(t => t.pair === i && t.side === "front").length === 1 &&
+  m.tiles.filter(t => t.pair === i && t.side === "back").length === 1));
+ok("match deterministic", JSON.stringify(E.makeMatch(cards, 5, 3)) === JSON.stringify(m));
+eq("match caps at deck size", E.makeMatch(cards, 5, 99).pairs, 4);
+
 console.log(`\nCramKit engine tests: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

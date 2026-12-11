@@ -24,7 +24,8 @@
     function stripBullet(l) { return l.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, ""); }
 
     while (i < lines.length) {
-      var line = clean(stripBullet(lines[i]));
+      var rawLine = stripBullet(lines[i]);
+      var line = clean(rawLine);
       if (!line) { i++; continue; }
 
       // Q: ... A: ... on one line
@@ -65,6 +66,15 @@
       // Cloze with ____ and ":: answer"
       var cloze2 = line.match(/^(.*____.*?)::\s*(.+)$/);
       if (cloze2) { cards.push({ front: clean(cloze2[1]), back: clean(cloze2[2]), kind: "cloze" }); i++; continue; }
+
+      // Delimited pair: "front | back" or "front\tback" (Quizlet/Anki export paste).
+      // Checked before definitions so a colon inside either side stays intact.
+      var delim = rawLine.indexOf("|") !== -1 ? "|" : (rawLine.indexOf("\t") !== -1 ? "\t" : null);
+      if (delim) {
+        var dp = rawLine.split(delim);
+        var dFront = clean(dp[0]), dBack = clean(dp.slice(1).join(delim === "|" ? " | " : " "));
+        if (dFront && dBack) { cards.push({ front: dFront, back: dBack, kind: "delimited" }); i++; continue; }
+      }
 
       // Definition: Term <sep> definition. Scan for the EARLIEST separator
       // (colon, em-dash, en-dash, or spaced hyphen) instead of excluding "-"
@@ -234,7 +244,78 @@
              dailyNewTarget: daysLeft > 0 ? Math.ceil(newCards / daysLeft) : newCards };
   }
 
+  /* ---------- CSV / TSV interop (Quizlet export, Anki import, spreadsheets) ---------- */
+  // Minimal RFC-4180-style row parser: quoted fields, "" escapes, commas/tabs/pipes.
+  function splitRow(row, delim) {
+    var out = [], cur = "", inQ = false;
+    for (var k = 0; k < row.length; k++) {
+      var ch = row[k];
+      if (inQ) {
+        if (ch === '"') { if (row[k + 1] === '"') { cur += '"'; k++; } else inQ = false; }
+        else cur += ch;
+      } else if (ch === '"' && cur === "") inQ = true;
+      else if (ch === delim) { out.push(cur); cur = ""; }
+      else cur += ch;
+    }
+    out.push(cur);
+    return out;
+  }
+  function parseDelimited(text) {
+    var raw = String(text || "").replace(/\r\n?/g, "\n");
+    var rows = raw.split("\n").filter(function (l) { return l.trim(); });
+    if (!rows.length) return { cards: [], skipped: 0, duplicates: 0 };
+    var delim = "\t";
+    if (rows[0].indexOf("\t") === -1) delim = rows[0].indexOf("|") !== -1 ? "|" : ",";
+    var cards = [], skipped = 0;
+    rows.forEach(function (row, ri) {
+      var cells = splitRow(row, delim).map(clean);
+      if (ri === 0 && cells.length >= 2 &&
+          /^(front|term|question)$/i.test(cells[0]) && /^(back|definition|answer)$/i.test(cells[1])) return; // header
+      if (cells.length >= 2 && cells[0] && cells[1]) {
+        cards.push({ front: cells[0], back: cells.slice(1).join(delim === "," ? ", " : " "), kind: "imported" });
+      } else skipped++;
+    });
+    var seen = {}, out = [], duplicates = 0;
+    cards.forEach(function (c) {
+      var k = c.front.toLowerCase();
+      if (!seen[k]) { seen[k] = 1; out.push(c); } else duplicates++;
+    });
+    return { cards: out, skipped: skipped, duplicates: duplicates };
+  }
+  function csvCell(v) {
+    v = String(v == null ? "" : v);
+    return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  function toCSV(cards) {
+    return "front,back\n" + cards.map(function (c) { return csvCell(c.front) + "," + csvCell(c.back); }).join("\n") + "\n";
+  }
+  function toTSV(cards) {
+    // Tab-separated, no header: the shape Anki and Quizlet import directly.
+    var flat = function (v) { return String(v == null ? "" : v).replace(/[\t\r\n]+/g, " "); };
+    return cards.map(function (c) { return flat(c.front) + "\t" + flat(c.back); }).join("\n") + "\n";
+  }
+
+  /* ---------- Match game: n pairs, fronts and backs shuffled separately ---------- */
+  function makeMatch(cards, seed, n) {
+    var rand = mulberry32(seed == null ? 987654 : seed);
+    var pool = cards.filter(function (c) { return c.front && c.back; }).slice();
+    for (var k = pool.length - 1; k > 0; k--) {
+      var r = Math.floor(rand() * (k + 1)), t = pool[k]; pool[k] = pool[r]; pool[r] = t;
+    }
+    var picked = pool.slice(0, Math.max(0, Math.min(n || 6, pool.length)));
+    var tiles = [];
+    picked.forEach(function (c, idx) {
+      tiles.push({ pair: idx, side: "front", text: c.front });
+      tiles.push({ pair: idx, side: "back", text: c.back });
+    });
+    for (var m = tiles.length - 1; m > 0; m--) {
+      var r2 = Math.floor(rand() * (m + 1)), t2 = tiles[m]; tiles[m] = tiles[r2]; tiles[r2] = t2;
+    }
+    return { pairs: picked.length, tiles: tiles };
+  }
+
   var api = { parseNotes: parseNotes, makeQuiz: makeQuiz, checkTyped: checkTyped, planFor: planFor, mulberry32: mulberry32,
+              parseDelimited: parseDelimited, toCSV: toCSV, toTSV: toTSV, makeMatch: makeMatch,
               reviewCard: reviewCard, dueCards: dueCards, boxCounts: boxCounts, INTERVALS: INTERVALS };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   global.CramKit = api;

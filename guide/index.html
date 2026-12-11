@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How CramKit Reads Your Notes — Formats & Study Guide</title>
-<meta name="description" content="The four note formats CramKit turns into flashcards, plus how the Leitner spaced-repetition plan works.">
+<meta name="description" content="The note formats CramKit turns into flashcards — definitions, Q/A, cloze, front | back, Quizlet paste, CSV — plus how the Leitner plan works.">
 <link rel="canonical" href="https://cramkit.pages.dev/guide/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CramKit">
 <meta property="og:title" content="How CramKit Reads Your Notes — Formats & Study Guide">
-<meta property="og:description" content="The four note formats CramKit turns into flashcards, plus how the Leitner spaced-repetition plan works.">
+<meta property="og:description" content="The note formats CramKit turns into flashcards — definitions, Q/A, cloze, front | back, Quizlet paste, CSV — plus how the Leitner plan works.">
 <meta property="og:url" content="https://cramkit.pages.dev/guide/">
 <meta property="og:image" content="https://cramkit.pages.dev/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -17,53 +17,69 @@
 <meta property="og:image:alt" content="CramKit — free flashcards, quizzes and spaced repetition from your own notes">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="How CramKit Reads Your Notes — Formats & Study Guide">
-<meta name="twitter:description" content="The four note formats CramKit turns into flashcards, plus how the Leitner spaced-repetition plan works.">
+<meta name="twitter:description" content="The note formats CramKit turns into flashcards — definitions, Q/A, cloze, front | back, Quizlet paste, CSV — plus how the Leitner plan works.">
 <meta name="twitter:image" content="https://cramkit.pages.dev/assets/og.png">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/css/style.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"CramKit","url":"https://cramkit.pages.dev/"}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What note formats does CramKit understand?", "acceptedAnswer": {"@type": "Answer", "text": "Four formats cover almost everything: definitions (Term: the definition, also with a dash \u2014 Term \u2014 the definition), questions and answers (Q: ... A: ... on one line or with the A: on the line after), fill-in-the-blank cloze (put the answer in [square brackets] and CramKit hides it behind a blank), and term blocks (a short line on its own, followed by its explanation on the next line)."}}, {"@type": "Question", "name": "How does the Leitner study plan work?", "acceptedAnswer": {"@type": "Answer", "text": "Every card sits in one of five boxes. The return intervals are: the same day for Box 1, then 1, 2, 4 and 7 days for Boxes 2 to 5. Get a card right in the review queue and it moves up a box and comes back later. Miss it and it drops back to Box 1 and is due again straight away \u2014 later the same day. Cards in Box 5 are mastered."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What note formats does CramKit understand?", "acceptedAnswer": {"@type": "Answer", "text": "Definitions (Term: the definition, also with a dash), questions and answers (Q: ... A: ...), fill-in-the-blank cloze (answer in [square brackets]), term blocks (a short line followed by its explanation), front | back lines, and tab-separated lines pasted from Quizlet or a spreadsheet. CSV and TSV files can be imported directly."}}, {"@type": "Question", "name": "How does the Leitner study plan work?", "acceptedAnswer": {"@type": "Answer", "text": "Every card sits in one of five boxes. Return intervals: same day for Box 1, then 1, 2, 4 and 7 days for Boxes 2 to 5. Get a card right in the review queue and it moves up a box and comes back later. Miss it and it drops back to Box 1 and is due again straight away \u2014 later the same day. Cards in Box 5 are mastered."}}, {"@type": "Question", "name": "How do I import flashcards from Quizlet, Anki or a spreadsheet?", "acceptedAnswer": {"@type": "Answer", "text": "Paste a Quizlet export (tab-separated) into the notes box, copy two spreadsheet columns and paste, or use Import deck / CSV / TSV for .csv, .tsv and .txt files. Export back out as CSV or Anki/Quizlet-ready TSV at any time."}}]}</script>
 </head>
 <body>
 <header class="site"><div class="wrap">
 <a class="logo" href="/">Cram<span>Kit</span></a>
-<nav class="main"><a href="/#maker">Make a deck</a><a href="/guide/">Study guide</a><a href="/about/">About</a><a href="/privacy/">Privacy</a></nav>
+<nav class="main"><a href="/flashcard-maker/">Flashcard maker</a><a href="/quiz-maker-from-notes/">Quiz maker</a><a href="/guide/">Study guide</a><a href="/about/">About</a></nav>
 </div></header>
 
 <div class="wrap">
 <section>
 <h1 style="font-size:36px;letter-spacing:-.5px">How to write notes CramKit understands</h1>
-<p class="sub">CramKit reads patterns in your text. Four formats cover almost everything —
-one card per line is all you need.</p>
+<p class="sub">CramKit reads patterns in your text. Six formats cover almost everything —
+one card per line is all you need. The counter under the notes box shows how many cards
+were detected before you save.</p>
 <h2>1. Definitions</h2>
-<p><code>Term: the definition</code> — also works with a dash: <code>Term — the definition</code>.</p>
+<p><code>Term: the definition</code> — also works with a dash: <code>Term — the definition</code>.
+Hyphenated terms like <code>X-ray: …</code> work too.</p>
 <p><em>Example:</em> <code>Osmosis: the movement of water across a semi-permeable membrane</code></p>
 <h2>2. Questions and answers</h2>
 <p><code>Q: your question? A: the answer</code> on one line, or the A: on the line after the Q:.</p>
 <h2>3. Fill-in-the-blank (cloze)</h2>
 <p>Put the answer in square brackets: <code>The French Revolution began in [1789].</code>
-CramKit hides it behind a blank on the front of the card.</p>
-<h2>4. Term blocks</h2>
+CramKit hides it behind a blank on the front of the card. Several brackets on one line make one card each.</p>
+<h2>4. Front | back and tab-separated lines</h2>
+<p><code>hola | hello</code> — or paste tab-separated lines copied from Quizlet's export, Anki or a
+spreadsheet's two columns. This is the fastest way to move an existing set in.
+See <a href="/import-flashcards-csv/">importing CSV / Quizlet / Anki</a>.</p>
+<h2>5. Term blocks</h2>
 <p>A short line on its own, followed by its explanation on the next line, becomes a card too.</p>
+<h2>6. Files</h2>
+<p>Drop a .txt, .csv or .tsv file onto the notes box, or use <em>Import deck / CSV / TSV</em>.
+CSV with a <code>front,back</code> header is understood, including quoted fields with commas inside.</p>
 <div class="ad-slot" data-ad-slot="in-content"></div>
 <h2>How the study plan works</h2>
 <p>CramKit uses the Leitner system. Every card sits in one of five boxes. Get a card right in the
 review queue and it moves up a box and comes back later — the return intervals are the same day
 for Box 1, then 1, 2, 4 and 7 days for Boxes 2 to 5. Miss it and it drops back to Box 1 and is
 due again straight away — later the same day. Cards in Box 5 are mastered. It is the simplest
-spaced-repetition method that actually works — and it runs entirely in your browser.</p>
+<a href="/spaced-repetition-flashcards/">spaced-repetition method</a> that actually works —
+and it runs entirely in your browser.</p>
 <h2>Study tips that pair well with CramKit</h2>
 <p><strong>Make cards the same day as the class.</strong> Writing the notes is half the learning;
 the deck is the other half. <strong>Keep answers short.</strong> One fact per card beats a
-paragraph. <strong>Review little and often.</strong> Ten due cards a day beats 200 the night
-before the exam. <strong>Print before the exam.</strong> A paper sheet in the last hour is a
-calm, screen-free final pass.</p>
+paragraph. <strong>Star weak cards</strong> (★) and study starred-only before a test.
+<strong>Reverse the deck</strong> for vocabulary — answer first, recall the term.
+<strong>Review little and often.</strong> Ten due cards a day beats 200 the night
+before the exam. <strong>Print before the exam.</strong> A
+<a href="/printable-flashcards/">paper sheet</a> in the last hour is a calm, screen-free final pass.</p>
 <p class="small">CramKit builds cards with patterns from your own text — it is not AI, and it never uploads your notes. Decks live only in this browser. Messy notes make messy cards, which is why every card is editable.</p>
 </section>
+<section class="faq"><h2>Frequently asked questions</h2><details><summary>What note formats does CramKit understand?</summary><p>Definitions (Term: the definition, also with a dash), questions and answers (Q: ... A: ...), fill-in-the-blank cloze (answer in [square brackets]), term blocks (a short line followed by its explanation), front | back lines, and tab-separated lines pasted from Quizlet or a spreadsheet. CSV and TSV files can be imported directly.</p></details><details><summary>How does the Leitner study plan work?</summary><p>Every card sits in one of five boxes. Return intervals: same day for Box 1, then 1, 2, 4 and 7 days for Boxes 2 to 5. Get a card right in the review queue and it moves up a box and comes back later. Miss it and it drops back to Box 1 and is due again straight away — later the same day. Cards in Box 5 are mastered.</p></details><details><summary>How do I import flashcards from Quizlet, Anki or a spreadsheet?</summary><p>Paste a Quizlet export (tab-separated) into the notes box, copy two spreadsheet columns and paste, or use Import deck / CSV / TSV for .csv, .tsv and .txt files. Export back out as CSV or Anki/Quizlet-ready TSV at any time.</p></details></section>
+<section><h2>More free study tools</h2><div class="tool-grid"><a class="tool-card" href="/flashcard-maker/"><strong>Free flashcard maker</strong><span>Make flashcards online from your notes — no sign-up, no card limit.</span></a><a class="tool-card" href="/quiz-maker-from-notes/"><strong>Quiz maker from notes</strong><span>Turn a deck into multiple-choice, true/false and typed-answer quizzes.</span></a><a class="tool-card" href="/spaced-repetition-flashcards/"><strong>Spaced repetition flashcards</strong><span>The 5-box Leitner schedule that brings cards back before you forget.</span></a><a class="tool-card" href="/printable-flashcards/"><strong>Printable flashcards</strong><span>Print a Q/A sheet or cut-out fold-over cards for paper revision.</span></a><a class="tool-card" href="/import-flashcards-csv/"><strong>Import CSV / Quizlet / Anki</strong><span>Bring decks in as CSV, TSV or pasted Quizlet export; export back out.</span></a><a class="tool-card" href="/flashcard-match-game/"><strong>Flashcard match game</strong><span>Match fronts to backs against the clock — a fast final check.</span></a><a class="tool-card" href="/exam-study-planner/"><strong>Exam study planner</strong><span>How many new cards a day to finish before your exam date.</span></a><a class="tool-card" href="/quizlet-alternative/"><strong>Free Quizlet alternative</strong><span>No account, no credits, no caps — an honest side-by-side.</span></a></div></section>
+<div class="ad-slot" data-ad-slot="page-bottom"></div>
 </div>
 <footer class="site"><div class="wrap">
 <p><strong>CramKit</strong> — free flashcards, quizzes and spaced repetition from your own notes.
 No sign-up. No credits. Nothing uploaded.</p>
+<p class="fleet">Study tools: <a href="/flashcard-maker/">Free flashcard maker</a> · <a href="/quiz-maker-from-notes/">Quiz maker from notes</a> · <a href="/spaced-repetition-flashcards/">Spaced repetition flashcards</a> · <a href="/printable-flashcards/">Printable flashcards</a> · <a href="/import-flashcards-csv/">Import CSV / Quizlet / Anki</a> · <a href="/flashcard-match-game/">Flashcard match game</a> · <a href="/exam-study-planner/">Exam study planner</a> · <a href="/quizlet-alternative/">Free Quizlet alternative</a> · <a href="/guide/">Study guide</a></p>
 <p class="fleet">More free tools: <a href="https://test-arena-1nz.pages.dev">Test Arena</a> · <a href="https://word-solver-94j.pages.dev">Word Solver</a> · <a href="https://times-tables-world.pages.dev">Times Tables World</a> · <a href="https://can-dogs-eat.pages.dev">Can Dogs Eat?</a> · <a href="https://verb-conjugator.pages.dev">Verb Conjugator</a> · <a href="https://typingtesthub.pages.dev">Typing Test Hub</a> · <a href="https://web.scholarpath.workers.dev">ScholarPath</a></p>
 <p>© 2026 CramKit · <a href="/privacy/">Privacy</a> · <a href="/about/">About</a></p>
 </div></footer>

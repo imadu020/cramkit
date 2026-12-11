@@ -84,3 +84,38 @@ footer.site a{color:var(--muted);display:inline-flex;align-items:center;min-heig
   #print-sheet,#print-sheet *{visibility:visible}
   #print-sheet{display:block;position:absolute;inset:0;padding:20px}
 }
+
+/* 11 Dec enhancement: star, match game, drop target, tool-page grids, print cards */
+.card-row .star{background:none;border:0;color:#c9b8c2;font-size:20px;cursor:pointer;line-height:1;min-width:44px;min-height:44px;flex:none;transition:color .2s var(--ease)}
+.card-row .star.on{color:var(--brand)}
+textarea.dropping{outline:3px dashed var(--brand);outline-offset:-6px;background:var(--soft)}
+#preview-msg{margin:8px 0 0;font-weight:600;color:var(--brand-dark);min-height:24px}
+.match-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.match-tile{min-height:64px;padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer;overflow-wrap:break-word;transition:border-color .2s var(--ease),background-color .2s var(--ease),opacity .2s var(--ease)}
+.match-tile:hover{border-color:var(--brand)}
+.match-tile.picked{border-color:var(--brand);background:var(--soft)}
+.match-tile.matched{background:#e7f6ec;border-color:#2e7d32;opacity:.55;cursor:default}
+.match-tile.wrong{background:#fdecea;border-color:#c62828}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:18px}
+.tool-card{display:block;border:2px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:var(--ink);background:#fff;transition:border-color .2s var(--ease),transform .2s var(--ease)}
+.tool-card:hover{border-color:var(--brand);transform:translateY(-2px)}
+.tool-card strong{display:block;font-size:18px;color:var(--brand-dark);margin-bottom:4px}
+.tool-card span{color:var(--muted);font-size:15px}
+.faq details{border:1.5px solid var(--line);border-radius:12px;padding:14px 18px;margin:10px 0;background:#fff}
+.faq summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.faq details p{color:var(--muted);margin:6px 0 4px}
+.calc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:14px}
+.calc-grid label{font-weight:700;display:block}
+.calc-grid input{width:100%;margin-top:6px}
+.cut-card{border:1.5px solid #999;border-radius:8px;padding:10px 14px;margin:0 0 12px;page-break-inside:avoid}
+.cut-front{font-weight:700;padding-bottom:8px}
+.cut-back{border-top:1.5px dashed #999;padding-top:8px;color:#333}
+@media print{
+  body.print-mode-cards .print-table{display:none}
+  body:not(.print-mode-cards) .print-cards{display:none}
+}
+@media(max-width:640px){
+  header.site .wrap{flex-direction:column;align-items:flex-start;gap:0;padding-top:6px;padding-bottom:6px}
+  nav.main{margin-left:0;gap:14px}
+  nav.main a{font-size:14px}
+}
