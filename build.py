@@ -75,6 +75,7 @@ def head(title, desc, path, ld_extra="", noindex=False):
 {ld_extra}
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 """
 
 
@@ -145,7 +146,7 @@ TOOL_BODY = f"""
 <textarea id="notes" placeholder="Photosynthesis: the process plants use to turn sunlight, water and carbon dioxide into oxygen and glucose&#10;Q: What is the powerhouse of the cell? A: The mitochondria&#10;The French Revolution began in [1789].&#10;hola | hello"></textarea>
 <p id="preview-msg" role="status"></p>
 <div class="row">
-<input type="text" id="deck-name" placeholder="Deck name (optional)" size="24">
+<input type="text" id="deck-name" aria-label="Deck name (optional)" placeholder="Deck name (optional)" size="24">
 <button class="btn" id="build-btn">Make my deck</button>
 <button class="btn ghost" id="sample-btn">Try sample notes</button>
 </div>
@@ -258,7 +259,7 @@ HOME_FAQ = [
 
 INDEX_BODY = f"""
 <section class="hero"><div class="wrap">
-<h1>Free flashcard maker: paste your notes, get flashcards, a quiz and a study plan.</h1>
+<h1 id="main" tabindex="-1">Free flashcard maker: paste your notes, get flashcards, a quiz and a study plan.</h1>
 <p>CramKit turns your own course notes into study cards in one click, then drills you with
 auto-quizzes, a match game and spaced repetition until they stick.</p>
 <p class="free-line">Free · Unlimited · No sign-up · Your notes never leave your device</p>
@@ -288,7 +289,7 @@ auto-quizzes, a match game and spaced repetition until they stick.</p>
 def tool_page(h1, intro, content, faq, path):
     return f"""
 <section class="hero"><div class="wrap">
-<h1>{h1}</h1>
+<h1 id="main" tabindex="-1">{h1}</h1>
 <p>{intro}</p>
 <p class="free-line">Free · Unlimited · No sign-up · Your notes never leave your device</p>
 </div></section>
@@ -569,7 +570,7 @@ GUIDE_FAQ = [
 GUIDE_BODY = f"""
 <div class="wrap">
 <section>
-<h1 style="font-size:36px;letter-spacing:-.5px">How to write notes CramKit understands</h1>
+<h1 id="main" tabindex="-1" style="font-size:36px;letter-spacing:-.5px">How to write notes CramKit understands</h1>
 <p class="sub">CramKit reads patterns in your text. Six formats cover almost everything —
 one card per line is all you need. The counter under the notes box shows how many cards
 were detected before you save.</p>
@@ -618,7 +619,7 @@ before the exam. <strong>Print before the exam.</strong> A
 ABOUT_BODY = f"""
 <div class="wrap">
 <section>
-<h1 style="font-size:36px;letter-spacing:-.5px">About CramKit</h1>
+<h1 id="main" tabindex="-1" style="font-size:36px;letter-spacing:-.5px">About CramKit</h1>
 <p class="sub">CramKit is a free study tool built by an independent maker. It turns a student's
 own notes into flashcards, auto-quizzes and a spaced-repetition plan — in the browser, with no
 account and no upload.</p>
@@ -641,7 +642,7 @@ is better notes, and the <a href="/guide/">guide</a> shows the formats that work
 PRIVACY_BODY = f"""
 <div class="wrap">
 <section>
-<h1 style="font-size:36px;letter-spacing:-.5px">Privacy</h1>
+<h1 id="main" tabindex="-1" style="font-size:36px;letter-spacing:-.5px">Privacy</h1>
 <p><strong>Your notes never leave your device.</strong> CramKit runs entirely in your browser:
 parsing, quizzes and scheduling all happen locally, and decks are stored in your browser's
 local storage on your device only. There are no accounts, no uploads and no server copies of
@@ -658,7 +659,7 @@ aggregate-only and never includes the content of your notes or decks.</p>
 
 NOTFOUND_BODY = """
 <div class="wrap"><section>
-<h1 style="font-size:36px">Page not found</h1>
+<h1 id="main" tabindex="-1" style="font-size:36px">Page not found</h1>
 <p class="sub">That page doesn't exist. <a href="/">Back to the deck maker</a> or try the
 <a href="/flashcard-maker/">free flashcard maker</a>.</p>
 </section></div>

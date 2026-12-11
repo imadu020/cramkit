@@ -25,13 +25,14 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Spaced Repetition Flashcards Online Free \u2014 Leitner System", "url": "https://cramkit.pages.dev/spaced-repetition-flashcards/", "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "browserRequirements": "Requires a web browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free spaced repetition flashcards with the 5-box Leitner system: cards return same day, then 1, 2, 4 and 7 days. No sign-up, decks stay on your device."}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Leitner as good as Anki's algorithm?", "acceptedAnswer": {"@type": "Answer", "text": "Anki's FSRS scheduler is more finely tuned for very large, long-term decks. Leitner is simpler and predictable: five boxes, fixed intervals, no settings to get wrong. For a course or an exam season it captures most of the benefit with zero learning curve \u2014 and you can export TSV to Anki later if you outgrow it."}}, {"@type": "Question", "name": "What happens if I miss a day?", "acceptedAnswer": {"@type": "Answer", "text": "Nothing breaks. Due cards simply wait in the review queue; clear them when you return and the schedule continues from your grades."}}, {"@type": "Question", "name": "Are my review dates saved?", "acceptedAnswer": {"@type": "Answer", "text": "Yes \u2014 box positions and due dates are stored with the deck in your browser. Export a JSON backup to keep the schedule if you clear browser data."}}]}</script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <header class="site"><div class="wrap">
 <a class="logo" href="/">Cram<span>Kit</span></a>
 <nav class="main"><a href="/flashcard-maker/">Flashcard maker</a><a href="/quiz-maker-from-notes/">Quiz maker</a><a href="/guide/">Study guide</a><a href="/about/">About</a></nav>
 </div></header>
 
 <section class="hero"><div class="wrap">
-<h1>Spaced repetition flashcards — the Leitner system, free online.</h1>
+<h1 id="main" tabindex="-1">Spaced repetition flashcards — the Leitner system, free online.</h1>
 <p>Cards you know come back later; cards you miss come back today. CramKit's 5-box Leitner schedule runs entirely in your browser — no account, no install.</p>
 <p class="free-line">Free · Unlimited · No sign-up · Your notes never leave your device</p>
 </div></section>
@@ -44,7 +45,7 @@
 <textarea id="notes" placeholder="Photosynthesis: the process plants use to turn sunlight, water and carbon dioxide into oxygen and glucose&#10;Q: What is the powerhouse of the cell? A: The mitochondria&#10;The French Revolution began in [1789].&#10;hola | hello"></textarea>
 <p id="preview-msg" role="status"></p>
 <div class="row">
-<input type="text" id="deck-name" placeholder="Deck name (optional)" size="24">
+<input type="text" id="deck-name" aria-label="Deck name (optional)" placeholder="Deck name (optional)" size="24">
 <button class="btn" id="build-btn">Make my deck</button>
 <button class="btn ghost" id="sample-btn">Try sample notes</button>
 </div>

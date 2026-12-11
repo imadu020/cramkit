@@ -25,13 +25,14 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Free Flashcard Maker Online \u2014 Make Flashcards From Notes, No Sign-Up", "url": "https://cramkit.pages.dev/flashcard-maker/", "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "browserRequirements": "Requires a web browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Make flashcards online free from your own notes: paste definitions, Q/A or front | back lines and get an editable deck in seconds. No sign-up, no card limit."}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How many flashcards can I make for free?", "acceptedAnswer": {"@type": "Answer", "text": "There is no card limit and no deck limit. Decks are stored in your browser, so the only ceiling is your device's local storage. Export important decks as JSON or CSV backups."}}, {"@type": "Question", "name": "Can I make flashcards from a vocabulary list?", "acceptedAnswer": {"@type": "Answer", "text": "Yes \u2014 paste one pair per line as front | back or separated by a tab, for example hola | hello. That is also the shape of a Quizlet export, so sets move across by copy and paste."}}, {"@type": "Question", "name": "Do I need to sign up to save my deck?", "acceptedAnswer": {"@type": "Answer", "text": "No. Decks save automatically in this browser on this device. To move a deck to another device, export it (JSON, CSV or TSV) and import the file there."}}]}</script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <header class="site"><div class="wrap">
 <a class="logo" href="/">Cram<span>Kit</span></a>
 <nav class="main"><a href="/flashcard-maker/">Flashcard maker</a><a href="/quiz-maker-from-notes/">Quiz maker</a><a href="/guide/">Study guide</a><a href="/about/">About</a></nav>
 </div></header>
 
 <section class="hero"><div class="wrap">
-<h1>Free flashcard maker — make flashcards online from your notes.</h1>
+<h1 id="main" tabindex="-1">Free flashcard maker — make flashcards online from your notes.</h1>
 <p>Paste definitions, questions or a vocabulary list and CramKit builds an editable flashcard deck instantly. No account, no credits, no limit on cards.</p>
 <p class="free-line">Free · Unlimited · No sign-up · Your notes never leave your device</p>
 </div></section>
@@ -44,7 +45,7 @@
 <textarea id="notes" placeholder="Photosynthesis: the process plants use to turn sunlight, water and carbon dioxide into oxygen and glucose&#10;Q: What is the powerhouse of the cell? A: The mitochondria&#10;The French Revolution began in [1789].&#10;hola | hello"></textarea>
 <p id="preview-msg" role="status"></p>
 <div class="row">
-<input type="text" id="deck-name" placeholder="Deck name (optional)" size="24">
+<input type="text" id="deck-name" aria-label="Deck name (optional)" placeholder="Deck name (optional)" size="24">
 <button class="btn" id="build-btn">Make my deck</button>
 <button class="btn ghost" id="sample-btn">Try sample notes</button>
 </div>

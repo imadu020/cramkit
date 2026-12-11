@@ -25,13 +25,14 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Import Flashcards From CSV, TSV or Quizlet Export \u2014 Free", "url": "https://cramkit.pages.dev/import-flashcards-csv/", "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "browserRequirements": "Requires a web browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Import flashcards free from CSV, TSV, a pasted Quizlet export or spreadsheet columns \u2014 and export CSV or Anki/Quizlet-ready TSV. No sign-up, nothing uploaded."}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I move a Quizlet set into CramKit?", "acceptedAnswer": {"@type": "Answer", "text": "Open the set on Quizlet, use the menu's Export option, copy the tab-separated text, and paste it into the CramKit notes box. Press Make my deck \u2014 each line becomes a card."}}, {"@type": "Question", "name": "Can I export CramKit cards to Anki?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Export for Anki / Quizlet (TSV), then in Anki choose File \u2192 Import and select the file; the first field is the front, the second is the back. CramKit does not create .apkg files."}}, {"@type": "Question", "name": "What CSV format does the importer expect?", "acceptedAnswer": {"@type": "Answer", "text": "Two columns: front and back (a front,back or term,definition header row is skipped automatically). Extra columns are joined into the back. Quoted fields containing commas are handled."}}]}</script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <header class="site"><div class="wrap">
 <a class="logo" href="/">Cram<span>Kit</span></a>
 <nav class="main"><a href="/flashcard-maker/">Flashcard maker</a><a href="/quiz-maker-from-notes/">Quiz maker</a><a href="/guide/">Study guide</a><a href="/about/">About</a></nav>
 </div></header>
 
 <section class="hero"><div class="wrap">
-<h1>Import flashcards from CSV, TSV or a Quizlet export.</h1>
+<h1 id="main" tabindex="-1">Import flashcards from CSV, TSV or a Quizlet export.</h1>
 <p>Your cards are not locked in anywhere. Bring decks in from a spreadsheet, Quizlet or Anki-style files — and export them back out the same way.</p>
 <p class="free-line">Free · Unlimited · No sign-up · Your notes never leave your device</p>
 </div></section>
@@ -44,7 +45,7 @@
 <textarea id="notes" placeholder="Photosynthesis: the process plants use to turn sunlight, water and carbon dioxide into oxygen and glucose&#10;Q: What is the powerhouse of the cell? A: The mitochondria&#10;The French Revolution began in [1789].&#10;hola | hello"></textarea>
 <p id="preview-msg" role="status"></p>
 <div class="row">
-<input type="text" id="deck-name" placeholder="Deck name (optional)" size="24">
+<input type="text" id="deck-name" aria-label="Deck name (optional)" placeholder="Deck name (optional)" size="24">
 <button class="btn" id="build-btn">Make my deck</button>
 <button class="btn ghost" id="sample-btn">Try sample notes</button>
 </div>

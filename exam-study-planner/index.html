@@ -25,13 +25,14 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Exam Study Planner \u2014 How Many Flashcards a Day Before Your Exam", "url": "https://cramkit.pages.dev/exam-study-planner/", "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "browserRequirements": "Requires a web browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free exam study planner: enter your cards and exam date to see how many new flashcards to learn each day, then pace a real deck with spaced repetition."}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How many flashcards should I learn per day?", "acceptedAnswer": {"@type": "Answer", "text": "Divide your card count by the days you can spend learning new cards, keeping the last day or two for review only. For most students 15\u201330 genuinely new cards a day is sustainable alongside reviews; the calculator above does the arithmetic for your numbers."}}, {"@type": "Question", "name": "What if my exam is tomorrow?", "acceptedAnswer": {"@type": "Answer", "text": "Skip new-card pacing: quiz yourself, star the cards you miss, study starred cards, and print the Q/A sheet for a final paper pass. Spaced repetition needs days to work \u2014 tonight is about finding gaps."}}, {"@type": "Question", "name": "Does the planner account for reviews?", "acceptedAnswer": {"@type": "Answer", "text": "The in-deck planner shows reviews due now and tomorrow alongside the new-card target, so the daily load is visible honestly rather than hidden."}}]}</script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <header class="site"><div class="wrap">
 <a class="logo" href="/">Cram<span>Kit</span></a>
 <nav class="main"><a href="/flashcard-maker/">Flashcard maker</a><a href="/quiz-maker-from-notes/">Quiz maker</a><a href="/guide/">Study guide</a><a href="/about/">About</a></nav>
 </div></header>
 
 <section class="hero"><div class="wrap">
-<h1>Exam study planner — how many new cards a day?</h1>
+<h1 id="main" tabindex="-1">Exam study planner — how many new cards a day?</h1>
 <p>Work backwards from your exam date: how many new flashcards to learn daily so the deck is finished — and reviewed — before the day.</p>
 <p class="free-line">Free · Unlimited · No sign-up · Your notes never leave your device</p>
 </div></section>
@@ -44,7 +45,7 @@
 <textarea id="notes" placeholder="Photosynthesis: the process plants use to turn sunlight, water and carbon dioxide into oxygen and glucose&#10;Q: What is the powerhouse of the cell? A: The mitochondria&#10;The French Revolution began in [1789].&#10;hola | hello"></textarea>
 <p id="preview-msg" role="status"></p>
 <div class="row">
-<input type="text" id="deck-name" placeholder="Deck name (optional)" size="24">
+<input type="text" id="deck-name" aria-label="Deck name (optional)" placeholder="Deck name (optional)" size="24">
 <button class="btn" id="build-btn">Make my deck</button>
 <button class="btn ghost" id="sample-btn">Try sample notes</button>
 </div>

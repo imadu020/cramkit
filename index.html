@@ -25,13 +25,14 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "CramKit", "url": "https://cramkit.pages.dev/", "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "browserRequirements": "Requires a web browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Paste your notes and get flashcards, an auto-quiz and a spaced-repetition plan. Free, unlimited, no sign-up."}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is CramKit really free, with no sign-up?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. There is no account, no credit system and no card limit. Paste notes, make a deck, study it. CramKit runs entirely in your browser, so there is no per-student server cost to recover with a subscription."}}, {"@type": "Question", "name": "How do I make flashcards from my notes?", "acceptedAnswer": {"@type": "Answer", "text": "Paste your notes into the box \u2014 one card per line works best. CramKit understands definitions (Term: the definition), Q: \u2026 A: \u2026 pairs, fill-in-the-blank with the answer in [square brackets], front | back lines, and tab-separated lines pasted from Quizlet or a spreadsheet. Press Make my deck and every card is editable."}}, {"@type": "Question", "name": "Does CramKit upload my notes?", "acceptedAnswer": {"@type": "Answer", "text": "No. Parsing, quizzes and scheduling all happen on your device, and decks are stored only in your browser's local storage. There is no server copy of your course material."}}, {"@type": "Question", "name": "Can I import a Quizlet set or export to Anki?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Paste a Quizlet export (term and definition separated by a tab) straight into the notes box, or import a CSV/TSV file. Export your deck as CSV for spreadsheets, or as tab-separated TSV that Anki and Quizlet import directly."}}, {"@type": "Question", "name": "What is spaced repetition in CramKit?", "acceptedAnswer": {"@type": "Answer", "text": "CramKit uses the 5-box Leitner system. Cards you know move up a box and return later (same day, then 1, 2, 4 and 7 days); cards you miss drop to Box 1 and are due again the same day. The review queue always shows exactly what is due."}}]}</script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <header class="site"><div class="wrap">
 <a class="logo" href="/">Cram<span>Kit</span></a>
 <nav class="main"><a href="/flashcard-maker/">Flashcard maker</a><a href="/quiz-maker-from-notes/">Quiz maker</a><a href="/guide/">Study guide</a><a href="/about/">About</a></nav>
 </div></header>
 
 <section class="hero"><div class="wrap">
-<h1>Free flashcard maker: paste your notes, get flashcards, a quiz and a study plan.</h1>
+<h1 id="main" tabindex="-1">Free flashcard maker: paste your notes, get flashcards, a quiz and a study plan.</h1>
 <p>CramKit turns your own course notes into study cards in one click, then drills you with
 auto-quizzes, a match game and spaced repetition until they stick.</p>
 <p class="free-line">Free · Unlimited · No sign-up · Your notes never leave your device</p>
@@ -46,7 +47,7 @@ auto-quizzes, a match game and spaced repetition until they stick.</p>
 <textarea id="notes" placeholder="Photosynthesis: the process plants use to turn sunlight, water and carbon dioxide into oxygen and glucose&#10;Q: What is the powerhouse of the cell? A: The mitochondria&#10;The French Revolution began in [1789].&#10;hola | hello"></textarea>
 <p id="preview-msg" role="status"></p>
 <div class="row">
-<input type="text" id="deck-name" placeholder="Deck name (optional)" size="24">
+<input type="text" id="deck-name" aria-label="Deck name (optional)" placeholder="Deck name (optional)" size="24">
 <button class="btn" id="build-btn">Make my deck</button>
 <button class="btn ghost" id="sample-btn">Try sample notes</button>
 </div>

@@ -25,13 +25,14 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Free Quizlet Alternative With No Login \u2014 Flashcards, Quiz & SRS", "url": "https://cramkit.pages.dev/quizlet-alternative/", "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "browserRequirements": "Requires a web browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "A free Quizlet alternative with no account and no credits: flashcards from your notes, auto-quizzes, match game and spaced repetition, all in your browser."}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I bring my Quizlet sets to CramKit?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Export a set from Quizlet, copy the tab-separated text, and paste it into the notes box above. No file conversion needed."}}, {"@type": "Question", "name": "Is CramKit affiliated with Quizlet?", "acceptedAnswer": {"@type": "Answer", "text": "No. CramKit is an independent free tool. Quizlet is a trademark of its owner, mentioned here only to help students compare."}}, {"@type": "Question", "name": "What do I lose by switching?", "acceptedAnswer": {"@type": "Answer", "text": "The shared deck library, classes/collaboration and automatic cross-device sync. You gain no-account privacy, unlimited free study modes and a real spaced-repetition queue."}}]}</script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <header class="site"><div class="wrap">
 <a class="logo" href="/">Cram<span>Kit</span></a>
 <nav class="main"><a href="/flashcard-maker/">Flashcard maker</a><a href="/quiz-maker-from-notes/">Quiz maker</a><a href="/guide/">Study guide</a><a href="/about/">About</a></nav>
 </div></header>
 
 <section class="hero"><div class="wrap">
-<h1>A free Quizlet alternative — no login, no credits, no caps.</h1>
+<h1 id="main" tabindex="-1">A free Quizlet alternative — no login, no credits, no caps.</h1>
 <p>If you only need to turn your own notes into flashcards, quizzes and a review schedule, you do not need an account or a subscription. That is all CramKit does — free.</p>
 <p class="free-line">Free · Unlimited · No sign-up · Your notes never leave your device</p>
 </div></section>
@@ -44,7 +45,7 @@
 <textarea id="notes" placeholder="Photosynthesis: the process plants use to turn sunlight, water and carbon dioxide into oxygen and glucose&#10;Q: What is the powerhouse of the cell? A: The mitochondria&#10;The French Revolution began in [1789].&#10;hola | hello"></textarea>
 <p id="preview-msg" role="status"></p>
 <div class="row">
-<input type="text" id="deck-name" placeholder="Deck name (optional)" size="24">
+<input type="text" id="deck-name" aria-label="Deck name (optional)" placeholder="Deck name (optional)" size="24">
 <button class="btn" id="build-btn">Make my deck</button>
 <button class="btn ghost" id="sample-btn">Try sample notes</button>
 </div>

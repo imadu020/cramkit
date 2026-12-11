@@ -25,13 +25,14 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Quiz Maker From Notes \u2014 Free Auto-Quiz Generator, No Sign-Up", "url": "https://cramkit.pages.dev/quiz-maker-from-notes/", "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "browserRequirements": "Requires a web browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Turn your notes into a quiz free: multiple choice, true/false and type-the-answer questions generated from your own flashcards. No sign-up, unlimited questions."}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How many quiz questions do I get?", "acceptedAnswer": {"@type": "Answer", "text": "One per card, per question type you select. A 30-card deck with all three types ticked gives up to 90 questions. There is no monthly allowance."}}, {"@type": "Question", "name": "Where do the wrong answers come from?", "acceptedAnswer": {"@type": "Answer", "text": "From the backs of your other cards in the same deck, so distractors are plausible answers from the same topic. A deck needs at least 2 cards with different answers for multiple choice."}}, {"@type": "Question", "name": "Can I quiz myself the night before an exam?", "acceptedAnswer": {"@type": "Answer", "text": "Yes \u2014 that is the main use. Add your exam date in the study planner and CramKit paces new cards across the days left, while the quiz checks what has actually stuck."}}]}</script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <header class="site"><div class="wrap">
 <a class="logo" href="/">Cram<span>Kit</span></a>
 <nav class="main"><a href="/flashcard-maker/">Flashcard maker</a><a href="/quiz-maker-from-notes/">Quiz maker</a><a href="/guide/">Study guide</a><a href="/about/">About</a></nav>
 </div></header>
 
 <section class="hero"><div class="wrap">
-<h1>Quiz maker from your notes — free, unlimited, no sign-up.</h1>
+<h1 id="main" tabindex="-1">Quiz maker from your notes — free, unlimited, no sign-up.</h1>
 <p>Paste your notes, make a deck, and CramKit writes the quiz: multiple choice, true/false and type-the-answer, with wrong answers drawn from your own cards.</p>
 <p class="free-line">Free · Unlimited · No sign-up · Your notes never leave your device</p>
 </div></section>
@@ -44,7 +45,7 @@
 <textarea id="notes" placeholder="Photosynthesis: the process plants use to turn sunlight, water and carbon dioxide into oxygen and glucose&#10;Q: What is the powerhouse of the cell? A: The mitochondria&#10;The French Revolution began in [1789].&#10;hola | hello"></textarea>
 <p id="preview-msg" role="status"></p>
 <div class="row">
-<input type="text" id="deck-name" placeholder="Deck name (optional)" size="24">
+<input type="text" id="deck-name" aria-label="Deck name (optional)" placeholder="Deck name (optional)" size="24">
 <button class="btn" id="build-btn">Make my deck</button>
 <button class="btn ghost" id="sample-btn">Try sample notes</button>
 </div>

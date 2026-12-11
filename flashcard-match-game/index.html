@@ -25,13 +25,14 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Flashcard Match Game Free Online \u2014 Match Terms to Definitions", "url": "https://cramkit.pages.dev/flashcard-match-game/", "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "browserRequirements": "Requires a web browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Play a free flashcard match game from your own deck: six pairs shuffled, tap a front then its matching back against the clock. No sign-up."}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How many pairs are in each Match game?", "acceptedAnswer": {"@type": "Answer", "text": "Six pairs (twelve tiles), or fewer if your deck has fewer than six cards. Replaying draws and shuffles a new set."}}, {"@type": "Question", "name": "Is Match scored?", "acceptedAnswer": {"@type": "Answer", "text": "The board shows pairs matched, elapsed seconds and tries, and your finishing time. Scores are for your own comparison \u2014 there are no accounts or leaderboards."}}, {"@type": "Question", "name": "Can I play Match with an imported Quizlet set?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Import or paste the set first; Match draws from whatever deck is selected."}}]}</script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <header class="site"><div class="wrap">
 <a class="logo" href="/">Cram<span>Kit</span></a>
 <nav class="main"><a href="/flashcard-maker/">Flashcard maker</a><a href="/quiz-maker-from-notes/">Quiz maker</a><a href="/guide/">Study guide</a><a href="/about/">About</a></nav>
 </div></header>
 
 <section class="hero"><div class="wrap">
-<h1>Flashcard match game — your deck, against the clock.</h1>
+<h1 id="main" tabindex="-1">Flashcard match game — your deck, against the clock.</h1>
 <p>Six pairs from your own cards, shuffled face-up. Tap a term, then its definition, and clear the board as fast as you can.</p>
 <p class="free-line">Free · Unlimited · No sign-up · Your notes never leave your device</p>
 </div></section>
@@ -44,7 +45,7 @@
 <textarea id="notes" placeholder="Photosynthesis: the process plants use to turn sunlight, water and carbon dioxide into oxygen and glucose&#10;Q: What is the powerhouse of the cell? A: The mitochondria&#10;The French Revolution began in [1789].&#10;hola | hello"></textarea>
 <p id="preview-msg" role="status"></p>
 <div class="row">
-<input type="text" id="deck-name" placeholder="Deck name (optional)" size="24">
+<input type="text" id="deck-name" aria-label="Deck name (optional)" placeholder="Deck name (optional)" size="24">
 <button class="btn" id="build-btn">Make my deck</button>
 <button class="btn ghost" id="sample-btn">Try sample notes</button>
 </div>
