@@ -126,3 +126,14 @@ textarea.dropping{outline:3px dashed var(--brand);outline-offset:-6px;background
 
 /* Mobile overflow guard (11 Dec): third-party ad content (native widget) can inject wider than the viewport (416px at 390) — contain it inside the slot with inner scroll; ad code/keys untouched, desktop unchanged. */
 @media (max-width:760px){.ad-slot{max-width:100%;overflow-x:auto;overflow-y:hidden}.ad-slot iframe,.ad-slot img{max-width:100%}}
+
+/* Ads fix 16 Dec 2026: label only on actual fill; 728 leader never loads
+   on phones (loader viewport-gates display:none slots). */
+.ad-slot .ad-label{display:none}
+.ad-slot.filled .ad-label{display:block}
+.ad-slot .ad-body{display:flex;justify-content:center;overflow:hidden;max-width:100%}
+@media (max-width:760px){.ad-slot.leader-slot,.ad-slot.leader,.ad-slot[data-slot="page-top"],.ad-slot[data-ad-slot="page-top"],.ad-slot[data-slot="home-top"],.ad-slot[data-slot="leader"]{display:none!important}}
+@media print{.ad-slot{display:none!important}}
+.ad-slot .ad-label{font-size:.68rem;color:var(--muted,#666);text-transform:uppercase;letter-spacing:.08em;text-align:center;margin-bottom:6px}
+[data-ad-slot="page-top"]:has(script){min-height:90px}
+[data-ad-slot="in-content"]:has(script),[data-ad-slot="page-bottom"]:has(script){min-height:250px}

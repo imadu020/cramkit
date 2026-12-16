@@ -99,7 +99,7 @@ No sign-up. No credits. Nothing uploaded.</p>
 <p class="fleet">More free tools: {sib}</p>
 <p>© 2026 CramKit · <a href="/privacy/">Privacy</a> · <a href="/about/">About</a></p>
 </div></footer>
-<script src="/assets/js/ads.js"></script>
+<script src="/assets/js/ads.js?v=2"></script>
 </body>
 </html>
 """
