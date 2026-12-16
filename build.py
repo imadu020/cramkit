@@ -260,9 +260,8 @@ HOME_FAQ = [
 
 INDEX_BODY = f"""
 <section class="hero"><div class="wrap">
-<h1 id="main" tabindex="-1">Free flashcard maker: paste your notes, get flashcards, a quiz and a study plan.</h1>
-<p>CramKit turns your own course notes into study cards in one click, then drills you with
-auto-quizzes, a match game and spaced repetition until they stick.</p>
+<h1 id="main" tabindex="-1">Free flashcard maker from your notes</h1>
+<p>Paste your notes. Get flashcards, a quiz and a spaced-repetition plan — in one click.</p>
 <p class="free-line">Free · Unlimited · No sign-up · Your notes never leave your device</p>
 </div></section>
 

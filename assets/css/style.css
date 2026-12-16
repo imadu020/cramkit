@@ -137,3 +137,21 @@ textarea.dropping{outline:3px dashed var(--brand);outline-offset:-6px;background
 .ad-slot .ad-label{font-size:.68rem;color:var(--muted,#666);text-transform:uppercase;letter-spacing:.08em;text-align:center;margin-bottom:6px}
 [data-ad-slot="page-top"]:has(script){min-height:90px}
 [data-ad-slot="in-content"]:has(script),[data-ad-slot="page-bottom"]:has(script){min-height:250px}
+
+/* === Design rebuild 16 Dec 2026 (batch 5) — subject-first, tool in first screen === */
+.hero{padding:30px 0 26px}
+.hero h1{font-size:clamp(1.9rem,5.4vw,3rem);line-height:1.08;max-width:16em}
+.hero p{font-size:18px;line-height:1.5;max-width:36em}
+.free-line{font-weight:800}
+.tool{border:2px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--brand);padding:20px}
+.tool textarea{background:repeating-linear-gradient(#fff 0 31px,#f3d9e4 31px 32px);line-height:32px;font-size:16px;border:1.5px solid var(--line);border-radius:10px;padding:6px 12px;width:100%}
+.btn{min-height:52px;font-size:16px;font-weight:750}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+@media(max-width:760px){
+  header.site .wrap{flex-wrap:nowrap;gap:10px}
+  nav.main{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+  nav.main::-webkit-scrollbar{display:none}
+  nav.main a{white-space:nowrap;padding:8px 9px}
+  #maker{padding-top:14px!important}
+}
+@media(max-width:760px){header.site .wrap{display:flex;align-items:center}.logo{white-space:nowrap}}
