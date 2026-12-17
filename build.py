@@ -39,13 +39,15 @@ TOOL_PAGES = [
     ("Flashcard match game", "/flashcard-match-game/", "Match fronts to backs against the clock — a fast final check."),
     ("Exam study planner", "/exam-study-planner/", "How many new cards a day to finish before your exam date."),
     ("Free Quizlet alternative", "/quizlet-alternative/", "No account, no credits, no caps — an honest side-by-side."),
+    ("How many flashcards per day?", "/how-many-flashcards-per-day/", "Daily-load calculator: new cards in, peak reviews and minutes out."),
+    ("Does spaced repetition work?", "/does-spaced-repetition-work/", "The evidence, the Leitner boxes, and honest limits."),
 ]
 
 
 def head(title, desc, path, ld_extra="", noindex=False):
     url = BASE + path
     ld = '' if noindex else ('<script type="application/ld+json">'
-                             '{"@context":"https://schema.org","@type":"WebSite","name":"CramKit","url":"' + BASE + '/"}</script>')
+                             '{"@context":"https://schema.org","@type":"WebSite","name":"CramKit","url":"' + BASE + '/","publisher":{"@type":"Organization","name":"CramKit","logo":{"@type":"ImageObject","url":"' + BASE + '/logo.png"}}}</script>')
     robots = '<meta name="robots" content="noindex, follow">' if noindex else ''
     canon = '' if noindex else f'<link rel="canonical" href="{url}">'
     return f"""<!DOCTYPE html>
@@ -62,15 +64,19 @@ def head(title, desc, path, ld_extra="", noindex=False):
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{BASE}/assets/og.png">
+<meta property="og:image" content="{BASE}/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="CramKit — free flashcards, quizzes and spaced repetition from your own notes">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
-<meta name="twitter:image" content="{BASE}/assets/og.png">
-<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<meta name="twitter:image" content="{BASE}/og-image.png">
+<meta name="theme-color" content="#4527a0">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/css/style.css">
 {ld}
 {ld_extra}
@@ -258,6 +264,28 @@ HOME_FAQ = [
      "CramKit uses the 5-box Leitner system. Cards you know move up a box and return later (same day, then 1, 2, 4 and 7 days); cards you miss drop to Box 1 and are due again the same day. The review queue always shows exactly what is due."),
 ]
 
+ANSWER10_FAQ = [
+    ("Does spaced repetition actually work?",
+     "Yes. Spacing reviews and testing yourself are among the best-supported study methods. It fails mainly when reviews are skipped and debt piles up."),
+    ("What is the Leitner system?",
+     "A 5-box flashcard schedule: correct answers move cards to boxes reviewed less often, wrong answers send them back to box 1."),
+    ("How many flashcards should I review per day?",
+     "Review everything due; the number you choose is new cards per day. In CramKit's boxes, adding 15 new cards a day peaks at about 88 reviews a day (85% recall model) — use the daily-load calculator for your own numbers."),
+]
+ANSWER10_BODY = """
+<section aria-label="Answer in 10 seconds">
+<h2>Answer in 10 seconds</h2>
+<h3>Does spaced repetition actually work?</h3>
+<p>Yes. Spacing reviews and testing yourself are among the best-supported study methods. It fails mainly when reviews are skipped and debt piles up.</p>
+<h3>What is the Leitner system?</h3>
+<p>A 5-box flashcard schedule: correct answers move cards to boxes reviewed less often, wrong answers send them back to box 1.</p>
+<h3>How many flashcards should I review per day?</h3>
+<p>Review everything due; the number you choose is <em>new</em> cards per day. In CramKit's boxes, adding 15 new cards a day peaks at about 88 reviews a day (85% recall model) — <a href="/how-many-flashcards-per-day/">run your own numbers</a>.</p>
+<p><strong>Free · No sign-up · Your notes stay on your device</strong></p>
+<p><a href="/does-spaced-repetition-work/">Does spaced repetition work?</a> · <a href="/how-many-flashcards-per-day/">How many flashcards per day?</a> · <a href="/spaced-repetition-flashcards/">Spaced repetition</a> · <a href="/flashcard-maker/">Flashcard maker</a></p>
+</section>
+"""
+
 INDEX_BODY = f"""
 <section class="hero"><div class="wrap">
 <h1 id="main" tabindex="-1">Free flashcard maker from your notes</h1>
@@ -282,6 +310,7 @@ INDEX_BODY = f"""
 </section>
 {tool_grid()}
 {faq_html(HOME_FAQ)}
+{ANSWER10_BODY}
 {ad_slot("page-bottom")}
 </div>
 """
@@ -385,7 +414,9 @@ Boxes 4–5).</p>
 <p>Reviewing just before you would forget forces a harder, more durable recall than re-reading while everything still
 feels familiar. Little and often — clearing today's due queue daily — beats one long session the night before.
 Pair it with the <a href="/exam-study-planner/">exam study planner</a> so new cards are introduced early enough
-to climb the boxes before the exam.</p>
+to climb the boxes before the exam. Not sure how many new cards you can carry? The
+<a href="/how-many-flashcards-per-day/">daily-load calculator</a> turns new cards per day into peak reviews and minutes,
+and <a href="/does-spaced-repetition-work/">does spaced repetition actually work?</a> covers the evidence honestly.</p>
 </section>""",
         faq=[
             ("Is Leitner as good as Anki's algorithm?",
@@ -558,6 +589,133 @@ automatic sync; CramKit deliberately has none of those, which is exactly why it 
     ),
 ]
 
+DAILY_FAQ = [
+    ("How many flashcards should I review per day?",
+     "Review every card that is due — the scheduler sets that number, not you. The number you choose is how many new cards to add. For most students 10–20 new cards a day for one subject is sustainable; reviews then peak at several times the new-card rate."),
+    ("How many new flashcards should I add per day?",
+     "Start from the minutes you honestly have on a busy day. At about 8 seconds a review, 20 minutes pays for roughly 150 reviews, which in CramKit's Leitner boxes supports around 15–20 new cards a day while a deck is building. The calculator above models your deck size, recall and pace."),
+    ("Why did my reviews suddenly explode?",
+     "Every new card comes back: in CramKit after 1, 2, 4 and then 7 days as it climbs the boxes, and missed cards return the same day. A few weeks of adding cards stacks those return waves on top of each other. Pause new cards for a few days and clear the queue — review debt, not deck size, is what kills the habit."),
+    ("Are flashcards better than re-reading or highlighting?",
+     "For remembering facts, yes: practice testing and spaced practice are the two techniques rated high-utility in Dunlosky et al. (2013), while re-reading and highlighting were rated low. Highlighting still helps you find material, and a first read is how you understand it — then test yourself instead of re-reading."),
+]
+
+DAILY_BODY = f"""
+<section class="hero"><div class="wrap">
+<h1 id="main" tabindex="-1">How many flashcards per day? Daily-load calculator</h1>
+<p>The number you choose is <strong>new</strong> cards per day — reviews follow from it, with a delay. This calculator simulates CramKit's actual Leitner boxes (returns after 1, 2, 4 and 7 days; misses come back the same day) so you see the peak before it hits you.</p>
+<p class="free-line">Free · No sign-up · Runs on your device</p>
+</div></section>
+<div class="wrap">
+{ad_slot("page-top")}
+<section>
+<div class="tool">
+<div class="calc-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px">
+<label>Cards to learn in total<input type="number" id="dl-total" min="1" max="100000" value="300" style="width:100%;min-height:44px;font-size:16px;padding:9px 11px;border:1.5px solid var(--line);border-radius:8px"></label>
+<label>New cards per day<input type="number" id="dl-new" min="1" max="1000" value="15" style="width:100%;min-height:44px;font-size:16px;padding:9px 11px;border:1.5px solid var(--line);border-radius:8px"></label>
+<label>Your recall rate %<input type="number" id="dl-recall" min="30" max="99" value="85" style="width:100%;min-height:44px;font-size:16px;padding:9px 11px;border:1.5px solid var(--line);border-radius:8px"></label>
+<label>Seconds per review<input type="number" id="dl-sec" min="2" max="120" value="8" style="width:100%;min-height:44px;font-size:16px;padding:9px 11px;border:1.5px solid var(--line);border-radius:8px"></label>
+<label>Minutes you have per day<input type="number" id="dl-min" min="1" max="600" value="20" style="width:100%;min-height:44px;font-size:16px;padding:9px 11px;border:1.5px solid var(--line);border-radius:8px"></label>
+</div>
+<p class="msg" id="dl-out" role="status" style="font-size:18px"></p>
+<p id="dl-detail"></p>
+<div class="row"><button class="btn ghost small" id="dl-copy" type="button">Copy my plan</button>
+<button class="btn ghost small" id="dl-print" type="button">Print my plan</button></div>
+<p class="small">Model, stated plainly: expected-value simulation of CramKit's boxes. A card you miss returns the same day, so attempts run higher than cards due. Real days vary — treat the peak as a planning ceiling, not a promise.</p>
+</div>
+<script>
+(function(){{
+function sim(total,perDay,recall,sec){{
+ var p=Math.min(.99,Math.max(.3,recall/100)), due={{}}, introduced=0, rows=[];
+ var gap={{2:1,3:2,4:4,5:7}};
+ for(var day=0;day<400;day++){{
+  var add=Math.min(perDay,total-introduced); introduced+=add;
+  due[day]=due[day]||[0,0,0,0,0,0]; due[day][1]+=add;
+  var d=due[day], cards=d[1]+d[2]+d[3]+d[4]+d[5], attempts=cards/p;
+  rows.push({{day:day,add:add,attempts:attempts,minutes:attempts*sec/60}});
+  for(var box=1;box<=5;box++){{ if(d[box]){{ var nb=Math.min(5,box+1), nd=day+gap[nb];
+    due[nd]=due[nd]||[0,0,0,0,0,0]; due[nd][nb]+=d[box]; }} }}
+  if(introduced>=total && day>Math.ceil(total/perDay)+21) break;
+ }}
+ return rows;
+}}
+function peak(rows){{ return rows.reduce(function(a,b){{return b.attempts>a.attempts?b:a;}},rows[0]); }}
+var planText='';
+function calc(){{
+ var total=Math.max(1,+document.getElementById('dl-total').value||0),
+ perDay=Math.max(1,+document.getElementById('dl-new').value||0),
+ recall=+document.getElementById('dl-recall').value||85,
+ sec=Math.max(1,+document.getElementById('dl-sec').value||8),
+ budget=Math.max(1,+document.getElementById('dl-min').value||20);
+ var rows=sim(total,perDay,recall,sec), pk=peak(rows);
+ var introDays=Math.ceil(total/perDay);
+ var mature=Math.round(total/7/(Math.min(.99,Math.max(.3,recall/100))));
+ // largest new/day whose peak fits the minute budget
+ var fit=0; for(var n=1;n<=200;n++){{ if(peak(sim(total,n,recall,sec)).minutes<=budget) fit=n; else if(n>perDay+40) break; }}
+ var verdict = pk.minutes<=budget
+   ? 'That fits your '+budget+' minutes a day.'
+   : 'That is over your '+budget+' minutes a day — about '+Math.max(1,fit)+' new cards a day would fit.';
+ planText='My flashcard plan (CramKit calculator): learn '+total+' cards at '+perDay+' new/day ('+introDays+' days to introduce them all). Peak load about '+Math.round(pk.attempts)+' reviews/day around day '+(pk.day+1)+', roughly '+Math.round(pk.minutes)+' minutes at '+sec+'s a review and '+recall+'% recall. Once learned, expect about '+mature+' reviews/day to keep them. '+verdict;
+ document.getElementById('dl-out').textContent='Peak: about '+Math.round(pk.attempts)+' reviews a day (around day '+(pk.day+1)+') — roughly '+Math.round(pk.minutes)+' minutes. '+verdict;
+ document.getElementById('dl-detail').textContent='You finish introducing all '+total+' cards on day '+introDays+'. After that the load settles near '+mature+' reviews a day (mastered cards return every 7 days in CramKit). Reviews due are not optional extras: clear the queue first, then add new cards.';
+}}
+['dl-total','dl-new','dl-recall','dl-sec','dl-min'].forEach(function(id){{document.getElementById(id).addEventListener('input',calc);}});
+document.getElementById('dl-copy').addEventListener('click',function(){{
+ if(navigator.clipboard) navigator.clipboard.writeText(planText);
+ this.textContent='Copied ✓'; var b=this; setTimeout(function(){{b.textContent='Copy my plan';}},2000);
+}});
+document.getElementById('dl-print').addEventListener('click',function(){{
+ var w=window.open('','_blank'); if(!w) return;
+ w.document.write('<title>My flashcard plan</title><p style="font:16px sans-serif;max-width:640px">'+planText+'</p>');
+ w.document.close(); w.print();
+}});
+calc();
+}})();
+</script>
+<h2>The short answer</h2>
+<p>Review everything that is due; choose how many <em>new</em> cards to add. For one subject, <strong>10–20 new cards a day</strong> is the sustainable range most guides land on, settling into reviews several times that number. CramKit's boxes are tighter than Anki's long intervals — mastered cards return every 7 days — so a finished 300-card deck still asks for roughly 45–50 reviews a day to stay warm. That is the honest trade for an exam-season tool: simple boxes, predictable load, no settings.</p>
+<table><tr><th>New cards/day</th><th>Peak reviews/day*</th><th>Peak minutes at 8s*</th><th>Suits</th></tr>
+<tr><td>5</td><td>~65</td><td>~9</td><td>One light subject, busy term</td></tr>
+<tr><td>10</td><td>~82</td><td>~11</td><td>Steady course revision</td></tr>
+<tr><td>15</td><td>~88</td><td>~12</td><td>Serious exam build-up</td></tr>
+<tr><td>20</td><td>~118</td><td>~16</td><td>Heavy course, habit already formed</td></tr>
+<tr><td>40</td><td>~165</td><td>~22</td><td>Short crunch only — expect debt after</td></tr></table>
+<p class="small">*Expected-value model above, 300-card deck, 85% recall. Your recall rate moves these numbers more than anything else: at 70% recall the same plan costs about a fifth more attempts.</p>
+<h2>How to pick your number</h2>
+<p><strong>Start from minutes, not cards.</strong> Decide what you will genuinely do on a tired, busy day — that is your budget, not your best day. <strong>Do reviews first</strong>, then add new cards only if time remains. <strong>Watch week three:</strong> return waves stack and the load roughly doubles from week one; that is the system working, not breaking. If the queue grows faster than you clear it for three days running, pause new cards until it shrinks.</p>
+<p>Working backwards from an exam date instead? The <a href="/exam-study-planner/">exam study planner</a> paces a real deck to your date. New to the method? <a href="/does-spaced-repetition-work/">Does spaced repetition actually work?</a> and <a href="/spaced-repetition-flashcards/">how the Leitner boxes work</a> cover the why. Ready to start: <a href="/flashcard-maker/">make flashcards from your notes</a> — free, no sign-up, nothing uploaded.</p>
+<h2>Flashcards vs re-reading and highlighting</h2>
+<p>Dunlosky et al. (2013) rated practice testing (flashcards, quizzes) and distributed practice as the two high-utility study techniques; re-reading and highlighting were rated low. Highlighting is still useful for <em>finding</em> what matters, and a first read is how you understand material — the mistake is stopping there. Convert highlights into cards, then let recall do the work. Honest limit: flashcards train memory of facts and definitions, not deep understanding; pair them with worked examples and past-paper questions.</p>
+</section>
+{faq_html(DAILY_FAQ)}
+{tool_grid(exclude="/how-many-flashcards-per-day/")}
+<p class="small">{HONEST}</p>
+{ad_slot("page-bottom")}
+</div>
+"""
+
+EVIDENCE_FAQ = ANSWER10_FAQ + [
+    ("Are flashcards better than re-reading?",
+     "For remembering facts, yes — recalling beats re-reading. Flashcards are weaker for deep understanding, so pair them with worked examples and practice questions."),
+]
+EVIDENCE_BODY = f"""
+<div class="wrap"><section>
+<p><a href="/">Home</a> &rsaquo; Does spaced repetition actually work?</p>
+<h1 id="main" tabindex="-1" style="font-size:36px;letter-spacing:-.5px">Does spaced repetition actually work?</h1>
+<p>Yes — spacing reviews over time and testing yourself (retrieval practice) are two of the most consistently supported findings in learning research. The catch is workload: spacing only helps if you actually do the reviews when they fall due.</p>
+<h2>Why it works</h2>
+<p>Re-reading feels fluent but fades fast. Recalling an answer from memory strengthens it far more, and reviewing just as you are about to forget — rather than all at once — makes each review count. That is the spacing effect plus the testing effect, and flashcards are simply the easiest way to run both.</p>
+<h2>How the Leitner boxes schedule you</h2>
+<p>CramKit uses a 5-box Leitner system: answer correctly and the card moves to a box reviewed less often (returns after 1, 2, 4, then 7 days); miss it and it returns to box 1 the same day. Easy cards stop wasting your time, hard cards get the repetitions. Start from your own notes with the <a href="/flashcard-maker/">flashcard maker</a>, then study in the <a href="/spaced-repetition-flashcards/">spaced repetition queue</a>.</p>
+<h2>How many flashcards should you review per day?</h2>
+<p>Review everything due — the number you control is new cards per day. In CramKit's boxes, adding 15 new cards a day peaks at about 88 reviews a day in an 85%-recall model. Run your own deck size, recall and minutes through the <a href="/how-many-flashcards-per-day/">daily-load calculator</a> before you commit. If reviews pile up, stop adding new cards for a few days; review debt, not deck size, is what kills the habit. Print a set with <a href="/printable-flashcards/">printable flashcards</a> for screen-free sessions.</p>
+{faq_html(EVIDENCE_FAQ)}
+<p><strong>Free · No sign-up · Your notes stay on your device</strong></p>
+{tool_grid(exclude="/does-spaced-repetition-work/")}
+{ad_slot("page-bottom")}
+</section></div>
+"""
+
 GUIDE_FAQ = [
     ("What note formats does CramKit understand?",
      "Definitions (Term: the definition, also with a dash), questions and answers (Q: ... A: ...), fill-in-the-blank cloze (answer in [square brackets]), term blocks (a short line followed by its explanation), front | back lines, and tab-separated lines pasted from Quizlet or a spreadsheet. CSV and TSV files can be imported directly."),
@@ -676,7 +834,7 @@ def main():
     page("index.html",
          "Free Flashcard Maker — Flashcards, Quizzes & Spaced Repetition From Notes | CramKit",
          "Paste your notes and get flashcards, an auto-quiz, a match game and a spaced-repetition plan. Free, unlimited, no sign-up — notes never leave your device.",
-         "/", INDEX_BODY, ld_extra=app_ld("/", "CramKit", "Paste your notes and get flashcards, an auto-quiz and a spaced-repetition plan. Free, unlimited, no sign-up.") + faq_ld(HOME_FAQ))
+         "/", INDEX_BODY, ld_extra=app_ld("/", "CramKit", "Paste your notes and get flashcards, an auto-quiz and a spaced-repetition plan. Free, unlimited, no sign-up.") + faq_ld(HOME_FAQ + ANSWER10_FAQ))
     urls = ["/"]
     for pg in PAGES:
         path = "/" + pg["slug"] + "/"
@@ -692,6 +850,12 @@ def main():
         ("about", "About CramKit — The Free, Private Study-Deck Maker",
          "Why CramKit exists: flashcards from your own notes, with no credits, no subscription and no uploads.",
          ABOUT_BODY, ""),
+        ("how-many-flashcards-per-day", "How Many Flashcards Per Day? Daily-Load Calculator | CramKit",
+         "How many flashcards should you review per day? Simulate CramKit's Leitner boxes: new cards per day in, peak reviews and minutes out. Free, no sign-up.",
+         DAILY_BODY, app_ld("/how-many-flashcards-per-day/", "Flashcard daily-load calculator", "Simulates Leitner-box review load from new cards per day, recall rate and pace.") + faq_ld(DAILY_FAQ)),
+        ("does-spaced-repetition-work", "Does Spaced Repetition Actually Work? Evidence + How to Use It | CramKit",
+         "Spaced repetition and retrieval practice are among the best-supported study methods. How the Leitner boxes work and how many reviews a day you need.",
+         EVIDENCE_BODY, faq_ld(EVIDENCE_FAQ)),
         ("privacy", "Privacy — CramKit",
          "CramKit runs entirely in your browser. Your notes and decks never leave your device.",
          PRIVACY_BODY, ""),
