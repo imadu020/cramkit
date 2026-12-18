@@ -77,7 +77,7 @@ def head(title, desc, path, ld_extra="", noindex=False):
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="stylesheet" href="/assets/css/style.css?v=rounded18">
 {ld}
 {ld_extra}
 </head>

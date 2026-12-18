@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap");
 :root{--brand:#AD1457;--brand-dark:#7E0C3E;--ink:#191219;--muted:#5d5560;--line:#eadfe5;--bg:#fff;--soft:#fdf3f7;--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -155,3 +156,8 @@ textarea.dropping{outline:3px dashed var(--brand);outline-offset:-6px;background
   #maker{padding-top:14px!important}
 }
 @media(max-width:760px){header.site .wrap{display:flex;align-items:center}.logo{white-space:nowrap}}
+
+/* rounded18: Nunito ExtraBold headings/logo, sentence-case eyebrows (Imad 18 Dec) */
+h1,h2,h3,.logo,.brand,.site-title,.nav-logo,.hero-title,.card h3{font-family:"Nunito","Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:800;letter-spacing:-.01em;line-height:1.12}
+h1 span,h2 span{color:inherit;background:none;-webkit-background-clip:initial;background-clip:initial;-webkit-text-fill-color:currentColor}
+[class*="eyebrow"],[class*="kicker"]{font-family:"Nunito","Source Sans 3",system-ui,sans-serif;font-weight:700;text-transform:none;letter-spacing:.01em;font-style:normal}
